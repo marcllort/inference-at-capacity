@@ -42,8 +42,8 @@ def good(row, seconds=DEADLINE_S):
     return exact(row) and latency(row) <= seconds
 
 
-def check_rows(rows, block):
-    expected = cases(block)
+def check_rows(rows, block, workload=cases):
+    expected = workload(block)
     if len(rows) != N + WARM:
         raise ValueError("incomplete replay")
     identity = []
@@ -107,8 +107,13 @@ def trial(root, block, engine):
     if cfg["engine"] != engine or cfg["block"] != block or cfg["files"] != hashes():
         raise ValueError("mixed launch or sources")
     check_order(cfg["order"], block, engine)
+    return observations(d, cfg, cases)
+
+
+def observations(d, cfg, workload):
+    engine, block = cfg["engine"], cfg["block"]
     rows = lines(d / "requests.jsonl")
-    keys = check_rows(lines(d / "warmup.jsonl") + rows, block)
+    keys = check_rows(lines(d / "warmup.jsonl") + rows, block, workload)
     samples = lines(d / "gpu.jsonl")
     if not (
         len(samples) > 30
