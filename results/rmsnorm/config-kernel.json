@@ -1,0 +1,28 @@
+{
+  "utc": "2026-12-17T17:35:37+00:00",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "615.78.08",
+  "limit_w": 275.0,
+  "vram_mib": 24576,
+  "seed": 4802,
+  "torch": "2.14.0+cu130",
+  "cuda": "13.0",
+  "triton": "3.8.0",
+  "rows": [
+    1,
+    8,
+    128,
+    1024
+  ],
+  "width": 2048,
+  "epsilon": 1e-06,
+  "blocks": 21,
+  "calls": 128,
+  "calls_per_graph": 16,
+  "rtol": 0.004,
+  "atol": 0.002,
+  "files": {
+    "kernels/measure.py": "4128fbae35cff39183a204520205b746bb275cd8c38030915506ebcb87ecc2db",
+    "kernels/rmsnorm.py": "366ded9483999052b487f3881696772de65f96286417294e4e72116e3ce69d79"
+  }
+}
