@@ -67,12 +67,18 @@ def reconstruct(tensor, shape):
     return target
 
 
-def build(gguf_path, tokenizer, out, manifest):
+def build(gguf_path, tokenizer, out, manifest, check_payload=False):
     import gguf
     from safetensors.numpy import save_file
     from safetensors import safe_open
 
-    verify(gguf_path, EXPECTED["control"][1])
+    if check_payload:
+        from payload import verify_payload
+
+        source_sha256 = verify_payload(gguf_path)
+    else:
+        verify(gguf_path, EXPECTED["control"][1])
+        source_sha256 = EXPECTED["control"][1][1]
     out.mkdir(exist_ok=False, parents=True)
     for name, digest in FILES.items():
         src = tokenizer / name
@@ -125,7 +131,7 @@ def build(gguf_path, tokenizer, out, manifest):
         json.dumps(hashes, separators=(",", ":"), sort_keys=True).encode()
     ).hexdigest()
     info = dict(
-        source_sha256=EXPECTED["control"][1][1],
+        source_sha256=source_sha256,
         metadata_revision=REVISION,
         input_types=dict(family),
         reconstructed_type="FP16",
@@ -154,5 +160,10 @@ if __name__ == "__main__":
     p.add_argument("tokenizer", type=Path)
     p.add_argument("out", type=Path)
     p.add_argument("--manifest", type=Path, required=True)
+    p.add_argument(
+        "--matching-payload",
+        action="store_true",
+        help="require matching raw tensors, tokenizer and model fields if the container differs",
+    )
     a = p.parse_args()
-    build(a.file, a.tokenizer, a.out, a.manifest)
+    build(a.file, a.tokenizer, a.out, a.manifest, a.matching_payload)
