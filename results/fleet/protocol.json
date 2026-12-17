@@ -1,0 +1,52 @@
+{
+  "utc": "2026-12-17T15:56:40+00:00",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "615.78.08",
+  "limit_w": 275.0,
+  "vram_mib": 24576,
+  "segments": [
+    [
+      18,
+      0.65
+    ],
+    [
+      15,
+      2.4
+    ],
+    [
+      12,
+      4.0
+    ],
+    [
+      25,
+      1.0
+    ],
+    [
+      15,
+      1.8
+    ]
+  ],
+  "seeds": [
+    241,
+    991
+  ],
+  "classes": {
+    "ticket": [
+      192,
+      48,
+      0.75,
+      2.0
+    ],
+    "history": [
+      768,
+      96,
+      2.0,
+      5.0
+    ]
+  },
+  "code": {
+    "bench.py": "aae4090bcade5def71a2e43f830fa48f11a7549941d58eb4b0e108820ad9689c",
+    "fleet/model.py": "01961056c9b94f60d00bb4310a3ee8433668bb6d9a799529f20faea64fd0cec0",
+    "fleet/capture.py": "e4c4968014c4d975d3f1c5e561b294f314c8b8cff4323bc296f5f08e8bec12e1"
+  }
+}

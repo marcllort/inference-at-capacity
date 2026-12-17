@@ -1,0 +1,57 @@
+{
+  "simulated": true,
+  "price_per_gpu_hour": 1.0,
+  "budget_floor_pct": 95,
+  "boot_s": 45,
+  "seeds": 30,
+  "arrival_segments": [
+    [
+      180,
+      2.4
+    ],
+    [
+      180,
+      5.5
+    ],
+    [
+      120,
+      8.0
+    ],
+    [
+      180,
+      4.0
+    ],
+    [
+      240,
+      2.4
+    ]
+  ],
+  "outage": [
+    380,
+    470
+  ],
+  "scenarios": {
+    "steady": {},
+    "outage": {
+      "fault": [
+        380,
+        470
+      ]
+    },
+    "deadline": {
+      "fault": [
+        380,
+        470
+      ],
+      "policy": "deadline"
+    },
+    "scale-out": {
+      "fault": [
+        380,
+        470
+      ],
+      "ceiling": 12
+    }
+  },
+  "holdout_repeats": 40
+}
