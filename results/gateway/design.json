@@ -1,0 +1,15 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "615.78.08",
+  "limit_w": 275.0,
+  "vram_mib": 24576,
+  "exe_sha256": "ad3f32b2e2b62c0568e5fd12116984c8943a508790994a4365116077fa3ad0a7",
+  "files": {
+    "gateway/main.go": "ff3cf1ca48ca69209cd2c7d73013fa3b0b106fb8994fd09add6bd60e0debbd2c",
+    "gateway/go.mod": "f98922a86561bf4238edbbb26f0017603d295f35f64de8a4ecfe8816ab460ed1",
+    "gateway/design.py": "34421b430700f834926cd079e32c62c258677481e9417d96869575cedaf9032c",
+    "gateway/capture.py": "a80f537193175cffcae438ac1c4678301d071d9f4426d58e40ed36f202d58618",
+    "bench.py": "4ad7df3d5051d307c3b6a5d2992cf01ad7c888a813de3bf9ff242be92db4a98b",
+    "scripts/vllm.sh": "420ac02d1b0a5ba2b1075029ccf11d1810489b99f834592af0f33a26a656a1be"
+  }
+}

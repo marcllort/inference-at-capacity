@@ -1,0 +1,3 @@
+mode,waves,disconnects,before_followers,followers,timely,edge_canceled,vllm_aborted,missing_terminal,generated,leaver_tokens,leaver_tokens_per_job,p95_wait_ms,p95_first_ms,p95_finish_ms,max_dispatch_lag_ms,measured_s,board_j,board_j_per_complete,cost_per_1k_complete
+drain,8,24,8,32,8,0,0.0,0.0,11264.0,9216.0,384.0,4905.01835,4981.5971,6538.4831,2.11,76.24152,19191.283,599.72759,0.66182
+cancel,8,24,8,32,32,24,0.0,24.0,2432.0,384.0,16.0,0.0945,80.64985,1625.75645,1.806,17.74206,4289.928,134.06025,0.15401

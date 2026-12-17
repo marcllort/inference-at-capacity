@@ -80,7 +80,8 @@ def reconcile(w, clients, spans):
     d = {k: v - w["before"][k] for k, v in w["after"].items()}
     if (
         min(d.values()) < 0
-        or d["length"] + d["abort"] != N
+        or d["length"] < sum(s["state"] == "eof" for s in spans)
+        or d["length"] + d["abort"] > N
         or d["prompt_tokens_total"] != INPUT * N
     ):
         raise ValueError("server counters do not reconcile")
@@ -117,6 +118,7 @@ def measure(w, clients, spans):
         utc=w["utc"],
         n=N,
         aborts=d["abort"],
+        missing_terminal=N - d["length"] - d["abort"],
         length=d["length"],
         generated=d["generation_tokens_total"],
         leaver_tokens=d["generation_tokens_total"] - FOLLOWERS * SHORT,
@@ -189,6 +191,7 @@ def report(root, dest):
                 timely=total("timely"),
                 edge_canceled=total("canceled_at_edge"),
                 vllm_aborted=total("aborts"),
+                missing_terminal=total("missing_terminal"),
                 generated=total("generated"),
                 leaver_tokens=total("leaver_tokens"),
                 leaver_tokens_per_job=total("leaver_tokens") / (LEAVERS * len(group)),

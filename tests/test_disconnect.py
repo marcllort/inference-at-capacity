@@ -1,5 +1,5 @@
 import unittest
-from gateway.capture import counts
+from gateway.capture import counts, reconciled
 from gateway.report import by_group
 
 
@@ -32,3 +32,13 @@ class GatewayTests(unittest.TestCase):
             for mode in ("drain", "cancel")
         ]
         self.assertEqual(len(by_group(data)), 4)
+
+    def test_terminal_gap_bounded_by_canceled_spans(self):
+        before = dict(length=10, abort=2, prompt_tokens_total=2000)
+        after = dict(length=14, abort=2, prompt_tokens_total=3344)
+        self.assertTrue(reconciled(after, before, 4))
+        self.assertFalse(reconciled(after, before, 5))
+        self.assertTrue(reconciled(dict(after, abort=5), before, 4))
+        self.assertFalse(reconciled(dict(after, abort=6), before, 4))
+        self.assertFalse(reconciled(dict(after, prompt_tokens_total=3152), before, 4))
+        self.assertFalse(reconciled(dict(after, length=13), before, 4))

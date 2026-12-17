@@ -61,18 +61,34 @@ async def snapshot(client):
         return counts(await response.text())
 
 
-async def settled(engine, previous=None):
+def reconciled(now, previous, ended):
+    """Client disconnects need not increment request_success_total{...abort...}."""
+    if previous is None:
+        return True
+    length = now["length"] - previous["length"]
+    abort = now["abort"] - previous["abort"]
+    prompt = now["prompt_tokens_total"] - previous["prompt_tokens_total"]
+    count = LEAVERS + FOLLOWERS
+    return (
+        FOLLOWERS <= ended <= length <= count
+        and 0 <= abort <= count - length
+        and prompt == count * INPUT
+    )
+
+
+async def settled(engine, previous=None, ended=None):
     end = clock() + 15
     prior = None
+    repeats = 0
     while clock() < end:
         x = await snapshot(engine)
-        if x["running"] == x["waiting"] == 0 and prior == x:
-            if (
-                previous is None
-                or sum(x[k] - previous[k] for k in ("abort", "length"))
-                == LEAVERS + FOLLOWERS
-            ):
-                return x
+        repeats = repeats + 1 if x == prior else 0
+        if (
+            x["running"] == x["waiting"] == 0
+            and repeats >= 3
+            and reconciled(x, previous, ended)
+        ):
+            return x
         prior = x
         await asyncio.sleep(0.2)
     raise RuntimeError("no stable, drained counter window")
@@ -173,7 +189,8 @@ async def wave(mode, block, engine, exe, board, root, ids):
             last = board.sample()
             if last["core_c"] >= 83:
                 raise RuntimeError("temperature limit")
-            after = await settled(engine, before)
+            ended = sum(span["state"] == "eof" for span in spans)
+            after = await settled(engine, before, ended)
     finally:
         if server.returncode is None:
             server.terminate()
