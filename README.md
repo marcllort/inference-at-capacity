@@ -45,6 +45,12 @@ Give **both** engines decode graph replay. The same eight-client test now yields
 
 ![CUDA kernel coverage in four matched pairs with and without graph replay](figures/activity.png)
 
+### Price a correct decision under a burst
+
+The [application replay](docs/routing.md) removes the fixed output length. Both engines get the same 192 scheduled tickets and must return the right queue letter. At the original six-second limit, vLLM qualified **188** and SGLang **187**. Rescoring the same responses at four seconds gave **169** and **183**. SGLang cleared a 95% pooled floor at four seconds by one ticket. Only two of its four blocks cleared that floor individually.
+
+![Full-response latency and exact decisions on matched ticket arrivals](figures/routing.png)
+
 ## Follow the bottleneck
 
 | Service question | Intervention | Inspect |

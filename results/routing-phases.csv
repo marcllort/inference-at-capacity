@@ -1,0 +1,7 @@
+engine,phase,n,errors,limit,exact,correct_late,good,good_pct,pass_floor,p95_finish_s
+vllm,before,32,0,0,31,0,31,96.875,True,3.95608
+vllm,burst,128,0,1,125,0,125,97.65625,True,4.47781
+vllm,after,32,0,0,32,0,32,100.0,True,4.24588
+sglang,before,32,0,0,31,0,31,96.875,True,2.99578
+sglang,burst,128,0,2,124,0,124,96.875,True,3.94499
+sglang,after,32,0,0,32,0,32,100.0,True,3.0894

@@ -79,3 +79,13 @@ class JointServiceContract(unittest.TestCase):
         self.assertAlmostEqual(s["usd_1k"], 30 / 3.6 / 48)
         self.assertAlmostEqual(s["good_per_s"], 48 / 30)
         self.assertIsNone(group([arm], deadline=0.2)["usd_1k"])
+
+    def test_dispatch_only_clock_can_hide_a_miss(self):
+        from routing.report import clock_sensitivity
+
+        row = fixture()[WARM]
+        row.update(scheduled_s=1, start_s=1.5, finish_s=7.1)
+        outcome = clock_sensitivity(dict(block=0, engine="vllm", rows=[row]), 6)
+        self.assertEqual(outcome["from_plan"], 0)
+        self.assertEqual(outcome["from_dispatch"], 1)
+        self.assertEqual(outcome["lag_above_10ms"], 1)

@@ -1,0 +1,50 @@
+{
+  "block": 0,
+  "engine": "sglang",
+  "order": 1,
+  "version": 1,
+  "flags": {
+    "--dtype": "float16",
+    "--port": "18641",
+    "--served-model-name": "control",
+    "--load-format": "safetensors",
+    "--max-running-requests": "8",
+    "--context-length": "2048",
+    "--max-total-tokens": "16384",
+    "--attention-backend": "triton",
+    "cache_flag": "--disable-radix-cache",
+    "decode_graph_sizes": [
+      1,
+      2,
+      4,
+      8
+    ]
+  },
+  "files": {
+    "bench.py": "4ad7df3d5051d307c3b6a5d2992cf01ad7c888a813de3bf9ff242be92db4a98b",
+    "scripts/control_check.py": "cb274cbd753bac177ed6904ba70d35d617c90c5fe665f283458527b936d84d94",
+    "scripts/chat_check.py": "ce669dfa1625cf6eda7b6a71da12cab66d195ea1c6927cc0cf68f0f521c58987",
+    "scripts/vllm.sh": "420ac02d1b0a5ba2b1075029ccf11d1810489b99f834592af0f33a26a656a1be",
+    "scripts/sglang.sh": "60be3143b48580e9aef7d23c1ada18e1104fda49be9f3a422418d9c867f3871f",
+    "routing/design.py": "cd5dfd11d5ff3a82002843cd9713880ec6c4e69650404f4d7e6dd7e07e2b5833",
+    "routing/capture.py": "5bf82b35852d781d0c640facabc5ab26126cb4e3e6a097570c091a8097e5cb94"
+  },
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "615.78.08",
+  "limit_w": 275.0,
+  "vram_mib": 24576,
+  "before": {
+    "sglang:time_to_first_token_seconds_sum": 0.8790865771934477,
+    "sglang:queue_time_seconds_sum": 0.007078048005496385,
+    "sglang:prompt_tokens_total": 766.0,
+    "sglang:generation_tokens_total": 1586.0
+  },
+  "utc": "2026-12-17T19:27:31.599+00:00",
+  "seconds": 24.856083,
+  "after": {
+    "sglang:time_to_first_token_seconds_sum": 8.30289217248719,
+    "sglang:queue_time_seconds_sum": 6.043509912007721,
+    "sglang:prompt_tokens_total": 5326.0,
+    "sglang:generation_tokens_total": 12205.0
+  }
+}

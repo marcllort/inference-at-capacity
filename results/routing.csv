@@ -1,0 +1,3 @@
+engine,deadline_s,n,errors,limit,exact,correct_late,good,good_pct,pass_floor,seconds,p95_finish_s,max_lag_ms,tokens,tok_s,good_per_s,usd_1k,joules,joules_good,aligned,launches
+vllm,6,192,0,1,188,0,188,97.91667,True,102.98127,4.54943,92.864,42603,413.6966,1.82557,0.15216,26122.52,138.94957,4,4
+sglang,6,192,0,2,187,0,187,97.39583,True,101.6252,3.68844,5.19,42474,417.94751,1.84009,0.15096,25761.961,137.7645,4,4

@@ -206,6 +206,24 @@ def paired(first, second, deadline):
     )
 
 
+def clock_sensitivity(arm, deadline):
+    rows = arm["rows"]
+    lag = [1000 * (r["start_s"] - r["scheduled_s"]) for r in rows]
+    return dict(
+        engine=arm["engine"],
+        block=arm["block"],
+        deadline_s=deadline,
+        offers=len(rows),
+        from_plan=sum(good(r, deadline) for r in rows),
+        from_dispatch=sum(
+            exact(r) and r["finish_s"] - r["start_s"] <= deadline for r in rows
+        ),
+        lag_p95_ms=quantile(lag, 0.95),
+        lag_max_ms=max(lag),
+        lag_above_10ms=sum(x > 10 for x in lag),
+    )
+
+
 def report(root, dest):
     groups = {e: [] for e in ENGINES}
     trials = []
@@ -248,6 +266,12 @@ def report(root, dest):
                 )
             )
     budgets = [group(g, d) for g in groups.values() for d in range(2, 13)]
+    sensitivity = [
+        clock_sensitivity(arm, d)
+        for g in groups.values()
+        for arm in g
+        for d in range(2, 13)
+    ]
     dest.mkdir(exist_ok=True, parents=True)
     for name, rows in [
         ("routing", summary),
@@ -255,6 +279,7 @@ def report(root, dest):
         ("routing-pairs", pairs),
         ("routing-deadlines", budgets),
         ("routing-phases", phases),
+        ("routing-clocks", sensitivity),
     ]:
         save(dest / (name + ".csv"), rows)
     return summary
