@@ -16,3 +16,6 @@ raw-logs/
 kubeconfig*
 scratch/
 .DS_Store
+*.pt.trace.json*
+*.torch_trace.json*
+traces/

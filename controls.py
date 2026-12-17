@@ -1,0 +1,186 @@
+"""Reconcile client budgets with server counters. Report cache reuse and engine drift."""
+
+import argparse
+import json
+from pathlib import Path
+from statistics import median
+
+from analyze import read, save, lines, quantile
+from scripts.verify_control import verify
+from scripts.chat_check import verify as chat_verify
+
+
+def delta(trial, name):
+    key = "vllm:" + name
+    diff = trial["after"][key] - trial["before"][key]
+    if diff < 0:
+        raise ValueError("counter reset within a trial")
+    return diff
+
+
+def metrics(trial, rs):
+    calls = delta(trial, "request_queue_time_seconds_count")
+    prompt = delta(trial, "prompt_tokens_total")
+    generated = delta(trial, "generation_tokens_total")
+    queries = delta(trial, "prefix_cache_queries_total")
+    hits = delta(trial, "prefix_cache_hits_total")
+    if hits > queries:
+        raise ValueError("impossible cache counters")
+    usage = (
+        sum(r["cached"] for r in rs)
+        if all(r.get("cached") is not None for r in rs)
+        else None
+    )
+    good = (
+        calls == len(rs)
+        and prompt == sum(r["input_tokens"] for r in rs)
+        and generated == sum(r["output_tokens"] for r in rs)
+    )
+    return dict(
+        calls=calls,
+        prompt=prompt,
+        generated=generated,
+        aligned=good,
+        cache_queries=queries,
+        cache_hits=hits,
+        cached_usage=usage,
+        cache_delta=None if usage is None else hits - usage,
+        preemptions=delta(trial, "num_preemptions_total"),
+        queue_s=delta(trial, "request_queue_time_seconds_sum"),
+        prefill_s=delta(trial, "request_prefill_time_seconds_sum"),
+        decode_s=delta(trial, "request_decode_time_seconds_sum"),
+    )
+
+
+def phases(path):
+    cfg, groups = read(path)
+    detail = []
+    summary = []
+    for level, group in sorted(groups.items()):
+        rows = [r for t, rs, samples in group for r in rs]
+        if cfg["unique_trials"] and len({r["prompt_sha256"] for r in rows}) != len(
+            rows
+        ):
+            raise ValueError("repeated prompt")
+        counters = []
+        for t, rs, _ in group:
+            data = metrics(t, rs)
+            counters.append(data)
+            detail.append(dict(run=path.name, trial=t["trial"], level=level, **data))
+
+        def total(k):
+            return sum(r[k] for r in counters)
+
+        def mean_time(k):
+            return 1000 * total(k) / total("calls") if total("calls") else None
+
+        cached = [r["cached"] for r in rows if r.get("cached") is not None]
+        if any(c < 0 or c > cfg["input"] for c in cached):
+            raise ValueError("impossible hit count")
+        summary.append(
+            dict(
+                run=path.name,
+                level=level,
+                n=len(rows),
+                aligned_trials=sum(x["aligned"] for x in counters),
+                trials=len(counters),
+                queue_mean_ms=mean_time("queue_s"),
+                prefill_mean_ms=mean_time("prefill_s"),
+                decode_mean_ms=mean_time("decode_s"),
+                preemptions=total("preemptions"),
+                hit_pct=100 * total("cache_hits") / total("cache_queries")
+                if total("cache_queries")
+                else None,
+                client_hit_pct=100 * sum(cached) / (len(rows) * cfg["input"])
+                if len(cached) == len(rows)
+                else None,
+                median_cached_tokens=median(cached) if cached else None,
+                p95_cached_tokens=quantile(cached, 0.95) if cached else None,
+                client_first_mean_ms=sum(r["ttft_ms"] for r in rows) / len(rows),
+            )
+        )
+    return detail, summary
+
+
+def answers(path):
+    data = {}
+    for row in lines(path / "requests.jsonl"):
+        trial = row["trial"]
+        key = (trial, row["i"])
+        if key in data:
+            raise ValueError("duplicate key")
+        data[key] = (row["prompt_sha256"], row["text_sha256"])
+    return data
+
+
+def paired(a, b):
+    first = answers(a)
+    second = answers(b)
+    if {k: x[0] for k, x in first.items()} != {k: x[0] for k, x in second.items()}:
+        raise ValueError("workload order differs")
+    return dict(
+        baseline=a.name,
+        candidate=b.name,
+        n=len(first),
+        identical_text=sum(v == second[k] for k, v in first.items()),
+    )
+
+
+def format_checks(root, dest):
+    formatted = sorted(root.glob("format-*.jsonl"))
+    chat_verify(formatted)
+    summary = []
+    for p in formatted:
+        dataset = lines(p)
+        for version in ("plain", "chat"):
+            rs = [r for r in dataset if r["mode"] == version]
+            if not rs:
+                continue
+            summary.append(
+                dict(
+                    launch=p.stem.removeprefix("format-"),
+                    condition=version,
+                    n=len(rs),
+                    cap=rs[0]["cap"],
+                    exact=sum(r["answer"] == r["expected"] for r in rs),
+                    truncated=sum(r["reason"] == "length" for r in rs),
+                    output_tokens=sum(r["output_tokens"] for r in rs),
+                )
+            )
+    save(dest / "format.csv", summary)
+
+
+def run(root, dest):
+    dest.mkdir(exist_ok=True, parents=True)
+    compare = []
+    for members in [
+        ["engine-llama", "engine-vllm", "engine-sglang"],
+        ["engine-vllm", "float-eager"],
+        ["float-no-graph", "float-graph"],
+        ["cache-off", "cache-on"],
+        ["low-off", "low-on"],
+    ]:
+        paths = [root / name for name in members]
+        verify(paths)
+        for candidate in paths[1:]:
+            compare.append(paired(paths[0], candidate))
+    save(dest / "agreement.csv", compare)
+    raw = []
+    combined = []
+    for cfg in sorted(root.glob("*/config.json")):
+        if json.loads(cfg.read_text())["engine"] != "vllm":
+            continue
+        detail, summary = phases(cfg.parent)
+        raw += detail
+        combined += summary
+    save(dest / "metrics.csv", raw)
+    save(dest / "phases.csv", combined)
+    format_checks(Path("compatibility"), dest)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--root", type=Path, default=Path("results"))
+    p.add_argument("--dest", type=Path, default=Path("results"))
+    a = p.parse_args()
+    run(a.root, a.dest)
