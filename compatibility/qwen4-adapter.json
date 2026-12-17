@@ -1,0 +1,12 @@
+{
+  "gguf": "0.19.0",
+  "vllm": "0.35.0",
+  "vllm-gguf-plugin": "0.0.5",
+  "transformers": "5.25.1",
+  "gguf_architecture": "qwen4exp",
+  "candidates": {
+    "qwen4exp": "Unknown gguf model_type: qwen4exp",
+    "qwen4_exp": "Unknown gguf model_type: qwen4_exp",
+    "qwen4_moe": "Unknown gguf model_type: qwen4_moe"
+  }
+}
