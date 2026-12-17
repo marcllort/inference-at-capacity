@@ -21,6 +21,16 @@ def lines(path):
     return [json.loads(x) for x in path.read_text().splitlines()]
 
 
+def benchmark_configs(root):
+    """Keep the next-token study separate without hiding a partial benchmark."""
+    for cfg in sorted(root.glob("*/config.json")):
+        record = json.loads(cfg.read_text())
+        if "routing/diagnostic.py" in record.get("files", {}) and "levels" not in record:
+            # This independent dataset is checked by routing/diagnostic_report.py.
+            continue
+        yield cfg
+
+
 def read(directory, verify=True):
     config = json.loads((directory / "config.json").read_text())
     trials = lines(directory / "trials.jsonl")
@@ -248,7 +258,7 @@ if __name__ == "__main__":
     p.add_argument("--tpot-ms", type=float, default=35)
     p.add_argument("--hourly", type=float, default=1.0)
     args = p.parse_args()
-    paths = sorted(x.parent for x in args.root.glob("*/config.json"))
+    paths = [x.parent for x in benchmark_configs(args.root)]
     if not paths or min(args.ttft_ms, args.tpot_ms, args.hourly) <= 0:
         p.error("need measurements and positive budgets")
     args.dest.mkdir(exist_ok=True, parents=True)

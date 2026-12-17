@@ -31,3 +31,23 @@ class Evidence(unittest.TestCase):
         data["scores"]["A"]["logp"] = float("nan")
         with self.assertRaises(ValueError):
             metrics(data, base)
+
+    def test_trial_discovery_is_separate_from_position_diagnostics(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        from analyze import benchmark_configs
+
+        with TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            for name, cfg in [
+                ("test", {"levels": [1, 2]}),
+                ("partial", {}),
+                ("scores", {"files": {"routing/diagnostic.py": "digest"}}),
+            ]:
+                (p / name).mkdir()
+                (p / name / "config.json").write_text(json.dumps(cfg))
+            self.assertEqual(
+                [c.parent.name for c in benchmark_configs(p)], ["partial", "test"]
+            )

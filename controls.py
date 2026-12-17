@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from statistics import median
 
-from analyze import read, save, lines, quantile
+from analyze import benchmark_configs, lines, quantile, read, save
 from scripts.verify_control import verify
 from scripts.chat_check import verify as chat_verify
 
@@ -292,7 +292,7 @@ def run(root, dest, checks=Path("compatibility")):
     server_rows = []
     raw = []
     combined = []
-    for cfg in sorted(root.glob("*/config.json")):
+    for cfg in benchmark_configs(root):
         if cfg.parent.name.startswith(("engine-", "float-")):
             server_rows.extend(tokens(cfg.parent))
         if json.loads(cfg.read_text())["engine"] != "vllm":
