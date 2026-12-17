@@ -1,0 +1,57 @@
+label,family,kernels,sum_ms,share_pct
+block0_out01,GEMM,145,61.07671,82.99468
+block0_out01,KV update,36,0.26143,0.35525
+block0_out01,RMSNorm,73,0.7298,0.99169
+block0_out01,activation,36,2.99207,4.0658
+block0_out01,attention,36,3.58565,4.8724
+block0_out01,elementwise,378,3.78037,5.13699
+block0_out01,other,85,1.16509,1.58319
+block0_out16,GEMM,2320,174.94388,81.11277
+block0_out16,KV update,576,1.61643,0.74946
+block0_out16,RMSNorm,1168,3.40758,1.57992
+block0_out16,activation,576,5.29817,2.4565
+block0_out16,attention,1116,10.96652,5.08463
+block0_out16,elementwise,6033,14.53129,6.73744
+block0_out16,other,1301,4.91595,2.27928
+block1_out16,GEMM,2320,177.66638,81.25741
+block1_out16,KV update,576,1.62173,0.74171
+block1_out16,RMSNorm,1168,3.4224,1.56527
+block1_out16,activation,576,5.30819,2.42775
+block1_out16,attention,1116,11.10684,5.07982
+block1_out16,elementwise,6033,14.57103,6.6642
+block1_out16,other,1301,4.94981,2.26384
+block1_out01,GEMM,145,60.85999,82.94251
+block1_out01,KV update,36,0.26335,0.3589
+block1_out01,RMSNorm,73,0.72794,0.99207
+block1_out01,activation,36,2.94657,4.0157
+block1_out01,attention,36,3.62405,4.939
+block1_out01,elementwise,378,3.78843,5.16303
+block1_out01,other,85,1.16579,1.58879
+block2_out16,GEMM,2320,172.30542,81.01052
+block2_out16,KV update,576,1.60612,0.75513
+block2_out16,RMSNorm,1168,3.38651,1.59219
+block2_out16,activation,576,5.25516,2.47075
+block2_out16,attention,1116,10.81894,5.0866
+block2_out16,elementwise,6033,14.45321,6.79527
+block2_out16,other,1301,4.86976,2.28955
+block2_out01,GEMM,145,62.70453,83.16553
+block2_out01,KV update,36,0.26857,0.3562
+block2_out01,RMSNorm,73,0.74452,0.98747
+block2_out01,activation,36,2.95293,3.9165
+block2_out01,attention,36,3.70997,4.92056
+block2_out01,elementwise,378,3.82583,5.07424
+block2_out01,other,85,1.19091,1.57951
+block3_out01,GEMM,145,59.63792,82.86845
+block3_out01,KV update,36,0.25746,0.35775
+block3_out01,RMSNorm,73,0.72033,1.00092
+block3_out01,activation,36,2.95303,4.10331
+block3_out01,attention,36,3.51179,4.87973
+block3_out01,elementwise,378,3.74545,5.20441
+block3_out01,other,85,1.14099,1.58543
+block3_out16,GEMM,2320,175.49911,80.84032
+block3_out16,KV update,576,1.65889,0.76414
+block3_out16,RMSNorm,1168,3.49076,1.60795
+block3_out16,activation,576,5.34365,2.46145
+block3_out16,attention,1116,11.20915,5.16328
+block3_out16,elementwise,6033,14.8582,6.84415
+block3_out16,other,1301,5.03376,2.31871

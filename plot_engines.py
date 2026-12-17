@@ -204,8 +204,131 @@ def native(data):
     )
 
 
+def safetensors(data):
+    fig, axes = sheet(
+        "17    /    Serving engines    •    Reconstructed FP16    •    Same token IDs",
+        "Run the engine comparison again after changing format",
+        "VibeThinker-3B on one RTX 3090. CUDA graphs and prefix reuse disabled. Each bar covers 96 requests.",
+        height=5.96,
+    )
+    fig.subplots_adjust(bottom=0.222)
+    runs = ("float-eager", "float-sglang")
+    for ax, (field, title) in zip(
+        axes,
+        [
+            ("tok_s", "Output tokens per second"),
+            ("ttft95_ms", "p95 time to first text   /   ms"),
+        ],
+    ):
+        vals = [[row[field] for row in data[run]] for run in runs]
+        ranges = None
+        if field == "tok_s":
+            ranges = [
+                [(r["min_tok_s"], r["max_tok_s"]) for r in data[run]] for run in runs
+            ]
+        groups(
+            ax,
+            ["vLLM", "SGLang"],
+            vals,
+            ["1 client", "4 clients", "8 clients"],
+            [RUST, BLUE],
+            title,
+            k=1,
+            ranges=ranges,
+        )
+    key(fig, axes[0], ncol=2, bottom=0.098)
+    finish(
+        fig,
+        "figures/fp16.png",
+        "Values derived from a Q8_0 source. The stacks use different attention kernels and cache budgets. Whiskers show observed throughput ranges.",
+    )
+
+
+def sensitivity():
+    data = table("contracts.csv")
+    fig, axes = sheet(
+        "18    /    Service objectives    •    FP16    •    Eight clients",
+        "Which engine completes more requests inside the contract?",
+        "Re-score the same 96 requests per engine. Change one limit at a time. Higher means more qualifying completions per second.",
+        height=6.4,
+    )
+    fig.subplots_adjust(bottom=0.246, wspace=0.285)
+    for ax, (axis, caption, field, x0, x1) in zip(
+        axes,
+        [
+            ("first", "First-text limit in ms   /   TPOT ≤ 35 ms", "first_ms", 50, 220),
+            ("token", "TPOT limit in ms   /   first text ≤ 750 ms", "token_ms", 16, 30),
+        ],
+    ):
+        for run, label, color in (
+            ("float-eager", "vLLM", RUST),
+            ("float-sglang", "SGLang", BLUE),
+        ):
+            pts = [d for d in data if d["run"] == run and d["axis"] == axis]
+            xs = [float(d[field]) for d in pts]
+            ys = [float(d["good_req_s"]) for d in pts]
+            ax.step(xs, ys, where="post", color=color, lw=2.6, label=label)
+        ax.set_title(caption, loc="left")
+        ax.set_xlim(x0, x1)
+        ax.set_ylim(-0.08, 4.2)
+        ax.set_ylabel("Qualifying requests / s", labelpad=7)
+        if axis == "first":
+            ax.axvline(150, color=INK, lw=1, ls="--")
+            ax.text(145, 3.8, "150 ms", ha="right", va="center", fontsize=10, color=INK)
+    key(fig, axes[0], ncol=2, bottom=0.112)
+    finish(
+        fig,
+        "figures/contracts.png",
+        "Post-hoc sensitivity at fixed load. TPOT is the mean time per output token after the first. Closed-loop arrivals differ between engines.",
+    )
+
+
+def graphs(data):
+    fig, axes = sheet(
+        "20    /    Serving engines    •    FP16    •    Replay sensitivity",
+        "What changes when both runtimes replay decode graphs?",
+        "Use each engine’s no-replay control. Both use the same checkpoint and 192 → 96 token workload. Prefill graphs stay off.",
+        height=6.05,
+    )
+    fig.subplots_adjust(bottom=0.223)
+    for ax, (engine, off, on) in zip(
+        axes,
+        [
+            ("vLLM", "float-no-graph", "float-graph"),
+            ("SGLang", "float-sglang", "float-sg-graph"),
+        ],
+    ):
+        runs = [off, on]
+        values = [[row["tok_s"] for row in data[r]] for r in runs]
+        ranges = [
+            [(row["min_tok_s"], row["max_tok_s"]) for row in data[r]] for r in runs
+        ]
+        groups(
+            ax,
+            ["Off", "Decode replay"],
+            values,
+            ["1 client", "4 clients", "8 clients"],
+            [BLUE, GREEN],
+            engine + "   /   output tokens per second",
+            k=0,
+            ranges=ranges,
+        )
+    top = max(ax.get_ylim()[1] for ax in axes)
+    for ax in axes:
+        ax.set_ylim(0, top)
+    key(fig, axes[0], ncol=2, bottom=0.098)
+    finish(
+        fig,
+        "figures/graphs.png",
+        "Whiskers span three trials. An incomplete SGLang attempt is preserved separately. Separate launch windows leave possible time effects.",
+    )
+
+
 if __name__ == "__main__":
     data = records()
     engines(data)
     cache(data)
     native(data)
+    safetensors(data)
+    sensitivity()
+    graphs(data)

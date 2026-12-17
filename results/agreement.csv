@@ -1,0 +1,11 @@
+baseline,candidate,n,identical_text
+engine-llama,engine-vllm,288,288
+engine-llama,engine-sglang,288,288
+engine-vllm,float-eager,288,288
+float-eager,float-sglang,288,288
+engine-sglang,float-sglang,288,288
+float-no-graph,float-graph,288,288
+float-sglang,float-sg-graph,288,288
+float-graph,float-sg-graph,288,288
+cache-off,cache-on,192,159
+low-off,low-on,192,192

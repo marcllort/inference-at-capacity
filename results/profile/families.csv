@@ -1,0 +1,81 @@
+label,family,kernels,sum_ms,share_pct
+block0_out01,KV update,36,0.34335,0.02563
+block0_out01,RMSNorm,73,0.91031,0.06796
+block0_out01,activation,36,2.96176,0.22112
+block0_out01,attention,36,5.06699,0.37829
+block0_out01,dequantize,1,0.00784,0.00059
+block0_out01,elementwise,560,7.86263,0.587
+block0_out01,other,85,1.55323,0.11596
+block0_out01,quantize,145,8.45577,0.63129
+block0_out01,quantized matmul,144,1311.89987,97.94322
+block0_out01,quantized matvec,1,0.38764,0.02894
+block0_out16,KV update,576,1.67952,0.11741
+block0_out16,RMSNorm,1168,3.60261,0.25185
+block0_out16,activation,576,5.23877,0.36623
+block0_out16,attention,1116,12.41182,0.86769
+block0_out16,dequantize,16,0.02752,0.00192
+block0_out16,elementwise,8945,21.75668,1.52097
+block0_out16,other,1301,5.29308,0.37003
+block0_out16,quantize,2320,11.4203,0.79837
+block0_out16,quantized matmul,144,1306.72699,91.3511
+block0_out16,quantized matvec,2176,62.28738,4.35441
+block1_out16,KV update,576,1.76345,0.12259
+block1_out16,RMSNorm,1168,3.77015,0.2621
+block1_out16,activation,576,5.37723,0.37382
+block1_out16,attention,1116,12.88151,0.89551
+block1_out16,dequantize,16,0.02905,0.00202
+block1_out16,elementwise,8945,22.60291,1.57133
+block1_out16,other,1301,5.50482,0.38269
+block1_out16,quantize,2320,11.61026,0.80713
+block1_out16,quantized matmul,144,1311.72511,91.18963
+block1_out16,quantized matvec,2176,63.19408,4.39318
+block1_out01,KV update,36,0.32449,0.02433
+block1_out01,RMSNorm,73,0.88576,0.06642
+block1_out01,activation,36,2.9806,0.22351
+block1_out01,attention,36,4.8056,0.36036
+block1_out01,dequantize,1,0.00816,0.00061
+block1_out01,elementwise,560,7.6033,0.57015
+block1_out01,other,85,1.4821,0.11114
+block1_out01,quantize,145,8.37654,0.62814
+block1_out01,quantized matmul,144,1306.69725,97.98628
+block1_out01,quantized matvec,1,0.38748,0.02906
+block2_out16,KV update,576,1.65147,0.11449
+block2_out16,RMSNorm,1168,3.60391,0.24985
+block2_out16,activation,576,5.26001,0.36467
+block2_out16,attention,1116,12.37823,0.85816
+block2_out16,dequantize,16,0.02717,0.00188
+block2_out16,elementwise,8945,21.73913,1.50714
+block2_out16,other,1301,5.25812,0.36454
+block2_out16,quantize,2320,11.44271,0.79331
+block2_out16,quantized matmul,144,1318.76647,91.42809
+block2_out16,quantized matvec,2176,62.28128,4.31787
+block2_out01,KV update,36,0.33366,0.02485
+block2_out01,RMSNorm,73,0.89232,0.06647
+block2_out01,activation,36,2.97833,0.22186
+block2_out01,attention,36,4.90022,0.36502
+block2_out01,dequantize,1,0.00803,0.0006
+block2_out01,elementwise,560,7.6576,0.57041
+block2_out01,other,85,1.50776,0.11231
+block2_out01,quantize,145,8.43105,0.62803
+block2_out01,quantized matmul,144,1315.37061,97.98197
+block2_out01,quantized matvec,1,0.38239,0.02848
+block3_out01,KV update,36,0.33503,0.02475
+block3_out01,RMSNorm,73,0.90576,0.06692
+block3_out01,activation,36,2.98876,0.22082
+block3_out01,attention,36,5.03218,0.37179
+block3_out01,dequantize,1,0.00752,0.00056
+block3_out01,elementwise,560,7.75085,0.57265
+block3_out01,other,85,1.53565,0.11346
+block3_out01,quantize,145,8.53846,0.63084
+block3_out01,quantized matmul,144,1326.02796,97.96952
+block3_out01,quantized matvec,1,0.3885,0.0287
+block3_out16,KV update,576,1.66182,0.11519
+block3_out16,RMSNorm,1168,3.62279,0.25111
+block3_out16,activation,576,5.25649,0.36435
+block3_out16,attention,1116,12.47189,0.86447
+block3_out16,dequantize,16,0.02787,0.00193
+block3_out16,elementwise,8945,21.87899,1.51651
+block3_out16,other,1301,5.30427,0.36766
+block3_out16,quantize,2320,11.46704,0.79482
+block3_out16,quantized matmul,144,1318.56588,91.39426
+block3_out16,quantized matvec,2176,62.46585,4.32972

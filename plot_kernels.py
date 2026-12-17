@@ -125,6 +125,83 @@ def micro():
     )
 
 
+def activity():
+    # Keep every gap. Integrate the union analytically, then bin for display.
+    import math
+    from matplotlib.colors import LinearSegmentedColormap
+    from chart import INK
+
+    fig, (ax,) = sheet(
+        "19    /    vLLM     •     Torch profiler     •     FP16",
+        "More kernel launches in a shorter time window",
+        "One prompt, 16 generated tokens. Each pair uses the same IDs. Darker cells mean more of a 1 ms bin had a kernel running.",
+        cols=1,
+        height=6.45,
+    )
+    fig.subplots_adjust(left=0.15, right=0.974, bottom=0.229, top=0.737)
+    ax.grid(visible=False)
+    cmap = LinearSegmentedColormap.from_list("coverage", ["#F8DBBA", "#82AF99", GREEN])
+    ys, labels = [], []
+    for arm, (run, label) in enumerate((("ngprofile", "Off"), ("gprofile", "Replay"))):
+        rows = defaultdict(list)
+        for e in table(run + "/events.csv"):
+            if e["label"].endswith("16"):
+                rows[e["label"]].append(e)
+        durations = {r["label"]: r for r in table(run + "/totals.csv")}
+        for i, k in enumerate(sorted(rows)):
+            end = 0
+            d = durations[k]
+            bins = [0.0] * int(math.ceil(float(d["span_ms"])))
+            for e in rows[k]:
+                t = float(e["start_us"]) / 1000
+                t1 = t + float(e["duration_us"]) / 1000
+                t0 = max(end, t)
+                if t1 <= t0:
+                    continue
+                for index in range(math.floor(t0), math.ceil(t1)):
+                    bins[index] += max(0, min(t1, index + 1) - max(t0, index))
+                end = t1
+            if abs(sum(bins) - float(d["union_ms"])) > 0.001:
+                raise ValueError("coverage does not match the offline union")
+            y = 7 - (2 * i + arm) - 0.25 * i
+            ax.imshow(
+                [bins],
+                cmap=cmap,
+                extent=[0, len(bins), y - 0.355, y + 0.355],
+                vmin=0,
+                vmax=1,
+                interpolation="nearest",
+                aspect="auto",
+                resample=False,
+            )
+            ax.text(
+                len(bins) + 9,
+                y,
+                f"{float(d['span_ms']):.0f} ms",
+                color=INK,
+                va="center",
+                fontsize=9.6,
+                weight="bold",
+            )
+            ys.append(y)
+            labels.append(f"{'ABCD'[i]}   /   {label}")
+    ax.set_yticks(ys, labels)
+    ax.set_xlim(0, 690)
+    ax.set_ylim(min(ys) - 0.7, max(ys) + 0.7)
+    ax.set_xlabel("Milliseconds from the first recorded kernel", labelpad=8)
+    fig.text(0.32, 0.10, "No captured kernel", fontsize=9.5, ha="right", color=RUST)
+    scale = fig.add_axes([0.34, 0.101, 0.31, 0.021])
+    scale.imshow([list(range(101))], cmap=cmap, aspect="auto")
+    scale.axis("off")
+    fig.text(0.67, 0.10, "Full bin covered", fontsize=9.5, color=GREEN)
+    finish(
+        fig,
+        "figures/activity.png",
+        "Blank space follows the last kernel. A gap can contain copies, synchronization, CPU or profiler work. These are separate from client latency runs.",
+    )
+
+
 if __name__ == "__main__":
     profile()
     micro()
+    activity()

@@ -1,12 +1,37 @@
 import unittest
 from scripts.chat_check import parse
-from controls import metrics
+from scripts.sg_graphs import observe
+from controls import metrics, rescore
 from scripts.verify_control import verify
 from pathlib import Path
 from unittest.mock import patch
 
 
 class Controls(unittest.TestCase):
+    def test_joint_objective_counts_every_offer(self):
+        rows = [
+            dict(ttft_ms=750, tpot_ms=35),
+            dict(ttft_ms=1, tpot_ms=36),
+            dict(ttft_ms=751, tpot_ms=5),
+            dict(error="timeout"),
+        ]
+        group = [(dict(seconds=2), rows, [])]
+        self.assertEqual(rescore(group, 750, 35)["passed"], 1)
+        self.assertEqual(rescore(group, 750, 35)["good_req_s"], 0.5)
+        self.assertEqual(rescore(group, 750, 35)["pass_pct"], 25)
+        self.assertEqual(rescore(group, 750, 36)["passed"], 2)
+        self.assertIsNone(rescore(group, 0, 35)["cost_per_1k_good"])
+
+    def test_graph_status_only(self):
+        lines = [
+            "private metadata: cuda graph: True",
+            "Decode batch, x, cuda graph: False, x",
+            "Decode batch, cuda graph: True",
+        ]
+        self.assertEqual(observe("\n".join(lines)), dict(graph=1, eager=1))
+        with self.assertRaises(ValueError):
+            observe(lines[0])
+
     def test_strict_final_only(self):
         self.assertEqual(parse("<think>irrelevant</think>\n A"), "A")
         self.assertEqual(parse(" A "), "A")

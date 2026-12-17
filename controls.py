@@ -192,13 +192,95 @@ def format_checks(root, dest):
     save(dest / "format.csv", summary)
 
 
+def tokens(path):
+    cfg, groups = read(path)
+    engine = cfg["engine"]
+    prefix = "llamacpp:" if engine == "llama" else engine + ":"
+    prompt = prefix + "prompt_tokens_total"
+    output = prefix + (
+        "tokens_predicted_total" if engine == "llama" else "generation_tokens_total"
+    )
+    out = []
+    for level, group in sorted(groups.items()):
+        for t, rs, _ in group:
+            inp = t["after"][prompt] - t["before"][prompt]
+            generated = t["after"][output] - t["before"][output]
+            if min(inp, generated) < 0:
+                raise ValueError("counter reset")
+            n = sum(r["input_tokens"] for r in rs)
+            m = sum(r["output_tokens"] for r in rs)
+            out.append(
+                dict(
+                    run=path.name,
+                    trial=t["trial"],
+                    level=level,
+                    client_input=n,
+                    engine_input=inp,
+                    client_generated=m,
+                    engine_generated=generated,
+                    aligned=n == inp and m == generated,
+                )
+            )
+    return out
+
+
+def rescore(group, first_ms, token_ms):
+    seconds = sum(t["seconds"] for t, _, _ in group)
+    matches = [
+        sum(
+            "error" not in r and r["ttft_ms"] <= first_ms and r["tpot_ms"] <= token_ms
+            for r in rows
+        )
+        for _, rows, _ in group
+    ]
+    n = sum(len(rows) for _, rows, _ in group)
+    return dict(
+        n=n,
+        passed=sum(matches),
+        pass_pct=100 * sum(matches) / n,
+        min_pass=min(matches),
+        max_pass=max(matches),
+        good_req_s=sum(matches) / seconds,
+        cost_per_1k_good=seconds * 1000 / 3600 / sum(matches) if sum(matches) else None,
+    )
+
+
+def sensitivity(root, dest):
+    """Post-hoc economic sensitivity, no extra GPU runs or threshold optimization."""
+    rows = []
+    for run in ("float-eager", "float-sglang"):
+        _, groups = read(root / run)
+        group = groups[8]
+        for field, levels in (
+            ("first", range(50, 221)),
+            ("token", (i / 10 for i in range(160, 301))),
+            ("primary", [750]),
+        ):
+            for limit in levels:
+                first, token = (750, limit) if field == "token" else (limit, 35)
+                rows.append(
+                    dict(
+                        run=run,
+                        axis=field,
+                        first_ms=first,
+                        token_ms=token,
+                        **rescore(group, first, token),
+                    )
+                )
+    save(dest / "contracts.csv", rows)
+
+
 def run(root, dest, checks=Path("compatibility")):
     dest.mkdir(exist_ok=True, parents=True)
     compare = []
     for members in [
         ["engine-llama", "engine-vllm", "engine-sglang"],
         ["engine-vllm", "float-eager"],
+        ["float-eager", "float-sglang"],
+        ["engine-sglang", "float-sglang"],
         ["float-no-graph", "float-graph"],
+        ["float-sglang", "float-sg-graph"],
+        ["float-graph", "float-sg-graph"],
         ["cache-off", "cache-on"],
         ["low-off", "low-on"],
     ]:
@@ -207,18 +289,23 @@ def run(root, dest, checks=Path("compatibility")):
         for candidate in paths[1:]:
             compare.append(paired(paths[0], candidate))
     save(dest / "agreement.csv", compare)
+    server_rows = []
     raw = []
     combined = []
     for cfg in sorted(root.glob("*/config.json")):
+        if cfg.parent.name.startswith(("engine-", "float-")):
+            server_rows.extend(tokens(cfg.parent))
         if json.loads(cfg.read_text())["engine"] != "vllm":
             continue
         detail, summary = phases(cfg.parent)
         raw += detail
         combined += summary
+    save(dest / "budget-audit.csv", server_rows)
     save(dest / "metrics.csv", raw)
     save(dest / "phases.csv", combined)
     format_checks(checks, dest)
     low_reuse_check(root, dest)
+    sensitivity(root, dest)
 
 
 if __name__ == "__main__":

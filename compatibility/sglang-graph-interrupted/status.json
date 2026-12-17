@@ -1,0 +1,10 @@
+{
+  "included_in_scored_comparisons": false,
+  "completed_trials": 1,
+  "failed_at": "warmup preceding b00-01",
+  "client_exception": "ServerDisconnectedError",
+  "response_status": null,
+  "later_server_health_status": 200,
+  "resolution": "A fresh client restarted the full three-block plan on the same live server. No individual request was retried.",
+  "cause": "unresolved"
+}

@@ -1,0 +1,12 @@
+launch,condition,n,cap,exact,truncated,output_tokens
+control,plain,16,1536,0,12,18516
+control,chat,16,1536,15,0,3687
+sglang-fp16,chat,16,1536,16,0,3697
+sglang-graph,chat,16,1536,16,0,3701
+sglang,chat,16,1536,15,0,3777
+vllm-eager,chat,16,1536,16,0,3690
+vllm-graph,chat,16,1536,16,0,3712
+vllm-no-graph,chat,16,1536,16,0,3690
+vllm-off,plain,16,1536,0,16,24576
+vllm-off,chat,16,1536,16,0,2881
+vllm-on,chat,16,1536,16,0,2881
