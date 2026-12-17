@@ -1,0 +1,9 @@
+mode,expected,A,B,C,D,invalid
+free,A,43,0,1,0,4
+free,B,0,40,0,0,8
+free,C,0,0,47,0,1
+free,D,0,0,1,46,1
+choice,A,0,48,0,0,0
+choice,B,0,48,0,0,0
+choice,C,0,48,0,0,0
+choice,D,0,48,0,0,0

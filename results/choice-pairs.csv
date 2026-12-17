@@ -1,0 +1,5 @@
+block,both,free_only,choice_only,neither
+0,11,35,1,1
+1,10,34,2,2
+2,9,34,3,2
+3,10,32,2,4

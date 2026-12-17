@@ -13,6 +13,9 @@ verify: test
 	$(PYTHON) fleet/diagnose.py --dest "$$tmp"; \
 	$(PYTHON) interference/report.py --dest "$$tmp"; \
 	$(PYTHON) pressure/report.py --dest "$$tmp"; \
+	$(PYTHON) routing/report.py --dest "$$tmp"; \
+	$(PYTHON) routing/choice_report.py --dest "$$tmp"; \
+	$(PYTHON) routing/diagnostic_report.py --dest "$$tmp"; \
 	$(PYTHON) gateway/report.py --dest "$$tmp"; \
 	$(PYTHON) kernels/report.py --dest "$$tmp"; \
 	for dir in profile fprofile ngprofile gprofile; do \
@@ -41,3 +44,5 @@ plots:
 	$(PYTHON) plot_operations.py
 	$(PYTHON) plot_kernels.py
 	$(PYTHON) plot_pressure.py
+	$(PYTHON) plot_routing.py
+	$(PYTHON) plot_choice.py

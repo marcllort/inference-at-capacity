@@ -1,0 +1,60 @@
+{
+  "engine": "vllm",
+  "block": 0,
+  "mode": "free",
+  "flags": {
+    "--dtype": "half",
+    "--port": "18641",
+    "--served-model-name": "control",
+    "--load-format": "safetensors",
+    "--max-num-seqs": "8",
+    "--max-model-len": "2048",
+    "--kv-cache-memory-bytes": "1073741824",
+    "--max-num-batched-tokens": "2048",
+    "cache_flag": "--no-enable-prefix-caching",
+    "decode_graph_sizes": [
+      1,
+      2,
+      4,
+      8
+    ]
+  },
+  "files": {
+    "bench.py": "4ad7df3d5051d307c3b6a5d2992cf01ad7c888a813de3bf9ff242be92db4a98b",
+    "scripts/control_check.py": "cb274cbd753bac177ed6904ba70d35d617c90c5fe665f283458527b936d84d94",
+    "scripts/chat_check.py": "ce669dfa1625cf6eda7b6a71da12cab66d195ea1c6927cc0cf68f0f521c58987",
+    "scripts/vllm.sh": "420ac02d1b0a5ba2b1075029ccf11d1810489b99f834592af0f33a26a656a1be",
+    "scripts/sglang.sh": "60be3143b48580e9aef7d23c1ada18e1104fda49be9f3a422418d9c867f3871f",
+    "routing/design.py": "cd5dfd11d5ff3a82002843cd9713880ec6c4e69650404f4d7e6dd7e07e2b5833",
+    "routing/capture.py": "5bf82b35852d781d0c640facabc5ab26126cb4e3e6a097570c091a8097e5cb94",
+    "routing/choice.py": "aac9deb729c7d543bf2e0403379fe30e816836a7d42d5b42cfd1096d4b1f83e4"
+  },
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "615.78.08",
+  "limit_w": 275.0,
+  "vram_mib": 24576,
+  "before": {
+    "vllm:prefix_cache_queries_total": 0.0,
+    "vllm:prefix_cache_hits_total": 0.0,
+    "vllm:num_preemptions_total": 0.0,
+    "vllm:prompt_tokens_total": 656.0,
+    "vllm:generation_tokens_total": 1879.0,
+    "vllm:request_queue_time_seconds_count": 8.0,
+    "vllm:request_queue_time_seconds_sum": 0.00018775000171444844,
+    "vllm:request_prefill_time_seconds_sum": 0.32832424399020965,
+    "vllm:request_decode_time_seconds_sum": 19.52381525200326
+  },
+  "utc": "2026-12-17T19:34:38.133+00:00",
+  "seconds": 26.177258,
+  "after": {
+    "vllm:prefix_cache_queries_total": 0.0,
+    "vllm:prefix_cache_hits_total": 0.0,
+    "vllm:num_preemptions_total": 0.0,
+    "vllm:prompt_tokens_total": 4592.0,
+    "vllm:generation_tokens_total": 12300.0,
+    "vllm:request_queue_time_seconds_count": 56.0,
+    "vllm:request_queue_time_seconds_sum": 21.237212841006112,
+    "vllm:request_prefill_time_seconds_sum": 1.5469429229888192,
+    "vllm:request_decode_time_seconds_sum": 129.26733331000105
+  }
+}

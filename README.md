@@ -51,6 +51,14 @@ The [application replay](docs/routing.md) removes the fixed output length. Both 
 
 ![Full-response latency and exact decisions on matched ticket arrivals](figures/routing.png)
 
+## The fast route that sent every ticket to B
+
+What if the decoder can only return one of four valid queue letters? In a [separate vLLM test with changing directories](docs/choice.md), p95 response time fell from **5.50 seconds to 41 ms**. All 192 answers became valid. All were **B**. Correct replies within six seconds fell from 175 to 48. Energy per successful route nearly doubled.
+
+![Unconstrained and constrained dispatch decisions by the four expected queues](figures/choice.png)
+
+Reversing the list changed zero answers. [Scoring each candidate at the first token](docs/choice.md#was-b-a-side-effect-of-the-list-order) showed that a reasoning marker was the model’s preferred start on every ticket. B was the highest-scoring legal letter on every one. This is a result for the tested prompt, checkpoint and decoding setup.
+
 ## Follow the bottleneck
 
 | Service question | Intervention | Inspect |

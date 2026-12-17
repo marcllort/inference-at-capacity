@@ -1,0 +1,3 @@
+mode,form,valid_wrong,engine,deadline_s,n,errors,limit,exact,correct_late,good,good_pct,pass_floor,seconds,p95_finish_s,max_lag_ms,tokens,tok_s,good_per_s,usd_1k,joules,joules_good,aligned,launches
+free,178,2,vllm,6,192,0,13,176,1,175,91.14583,False,101.95734,5.49672,3.737,43178,423.49083,1.7164,0.16184,25827.226,147.58415,4,4
+choice,192,144,vllm,6,192,0,0,48,0,48,25.0,False,96.02438,0.0408,2.483,384,3.99898,0.49987,0.5557,13762.342,286.71546,4,4
