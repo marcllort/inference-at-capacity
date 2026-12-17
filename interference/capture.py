@@ -27,7 +27,7 @@ def settings(role):
     )
 
 
-def check_launch(pid, budget):
+def check_launch(pid, budget, kv_bytes=1073741824):
     # Check only known flags. Never persist the command line or any local paths.
     args = Path(f"/proc/{pid}/cmdline").read_bytes().decode().strip("\0").split("\0")
 
@@ -41,7 +41,7 @@ def check_launch(pid, budget):
         "--max-model-len": "2048",
         "--max-num-seqs": "8",
         "--dtype": "half",
-        "--kv-cache-memory-bytes": "1073741824",
+        "--kv-cache-memory-bytes": str(kv_bytes),
         "--load-format": "safetensors",
         "--served-model-name": "control",
     }

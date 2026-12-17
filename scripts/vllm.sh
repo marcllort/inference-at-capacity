@@ -19,6 +19,7 @@ case "${EXECUTION:-eager}" in
 esac
 export HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1
 export VLLM_HOST_IP=127.0.0.1 OMP_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false
+[[ "${KV_BYTES:-1073741824}" =~ ^(268435456|1073741824)$ ]] || exit 2
 scheduler=()
 if [[ -n "${MIXED_BUDGET:-}" ]];then
   [[ "$MIXED_BUDGET" == 2048 || "$MIXED_BUDGET" == 256 ]] || exit 2
@@ -35,4 +36,4 @@ exec vllm serve "$WEIGHTS" --tokenizer "$TOKENIZER" "${loader[@]}" \
   --served-model-name control --host 127.0.0.1 --port 18641 \
   --dtype half --generation-config vllm \
   --max-model-len 2048 --max-num-seqs 8 --max-num-batched-tokens "${MIXED_BUDGET:-2048}" "${scheduler[@]}" \
-  --gpu-memory-utilization 0.80 --kv-cache-memory-bytes 1073741824 "${mode[@]}" --enable-prompt-tokens-details "$cache" "${profile[@]}"
+  --gpu-memory-utilization 0.80 --kv-cache-memory-bytes "${KV_BYTES:-1073741824}" "${mode[@]}" --enable-prompt-tokens-details "$cache" "${profile[@]}"
