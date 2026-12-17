@@ -48,9 +48,14 @@ def read(directory, verify=True):
         )
         require(
             config["bench_sha256"]
-            == hashlib.sha256(
-                Path(__file__).with_name("bench.py").read_bytes()
-            ).hexdigest(),
+            in {
+                # Original Qwen4 run before adding the SGLang CLI choice. See
+                # git show b355ddbd80842f6a5fa905fa1dd8ad27fbe32bba:bench.py
+                "aae4090bcade5def71a2e43f830fa48f11a7549941d58eb4b0e108820ad9689c",
+                hashlib.sha256(
+                    Path(__file__).with_name("bench.py").read_bytes()
+                ).hexdigest(),
+            },
             "bench.py hash",
         )
     groups = defaultdict(list)

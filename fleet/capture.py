@@ -3,7 +3,6 @@
 import argparse
 import asyncio
 import hashlib
-import json
 import random
 from datetime import datetime, timezone
 from pathlib import Path
@@ -128,14 +127,14 @@ async def holdout(client, board, root, seed):
     print("holdout", seed, len(trace), count, flush=True)
 
 
-async def collect(root):
+async def collect(root, seeds):
     root.mkdir(exist_ok=False, parents=True)
     board = Board()
     info = dict(
         utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
         **board.spec,
         segments=HOLDOUT,
-        seeds=SEEDS,
+        seeds=seeds,
         classes=CLASSES,
         code={
             f: hashlib.sha256(Path(f).read_bytes()).hexdigest()
@@ -147,7 +146,7 @@ async def collect(root):
         "http://127.0.0.1:18641", timeout=aiohttp.ClientTimeout(total=90)
     ) as client:
         await calibrate(client, board, root)
-        for seed in SEEDS:
+        for seed in seeds:
             await holdout(client, board, root, seed)
     (root / "COMPLETE").write_text("ok\n")
 
@@ -155,4 +154,10 @@ async def collect(root):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, default=Path("results/fleet"))
-    asyncio.run(collect(p.parse_args().out))
+    p.add_argument(
+        "--fresh",
+        action="store_true",
+        help="also collect two previously unseen traffic seeds",
+    )
+    args = p.parse_args()
+    asyncio.run(collect(args.out, SEEDS + ([1907, 2027] if args.fresh else [])))
