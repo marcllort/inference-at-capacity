@@ -199,6 +199,27 @@ def run(root, dest):
         dest / "interference-waves.csv",
         [{k: v for k, v in w.items() if k != "rows"} for w in observed],
     )
+    # Post-hoc deadlines. Preserve the protocol's 1,500 ms objective above.
+    sweep = []
+    for budget in ORDER[0]:
+        latencies = [
+            r["start_ms"] - r["schedule_ms"] + r["e2e_ms"]
+            for w in observed
+            if w["mixed"] and w["budget"] == budget
+            for r in w["rows"]
+            if r["role"] == "document"
+        ]
+        for limit in range(1200, 1551, 50):
+            sweep.append(
+                dict(
+                    budget=budget,
+                    deadline_ms=limit,
+                    n=len(latencies),
+                    in_budget=sum(ms <= limit for ms in latencies),
+                    max_ms=max(latencies),
+                )
+            )
+    save(dest / "document-deadlines.csv", sweep)
     for name, blocks in (
         ("interference", [None]),
         ("interference-blocks", range(len(ORDER))),

@@ -6,6 +6,8 @@ sglang-graph,chat,16,1536,16,0,3701
 sglang,chat,16,1536,15,0,3777
 vllm-eager,chat,16,1536,16,0,3690
 vllm-graph,chat,16,1536,16,0,3712
+vllm-mix-2048,chat,16,1536,16,0,3690
+vllm-mix-256,chat,16,1536,16,0,3684
 vllm-no-graph,chat,16,1536,16,0,3690
 vllm-off,plain,16,1536,0,16,24576
 vllm-off,chat,16,1536,16,0,2881

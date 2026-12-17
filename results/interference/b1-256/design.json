@@ -1,0 +1,28 @@
+{
+  "block": 1,
+  "budget": 256,
+  "utc": "2026-12-17T18:17:02+00:00",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "615.78.08",
+  "limit_w": 275.0,
+  "vram_mib": 24576,
+  "order": 0,
+  "flags": {
+    "--max-num-batched-tokens": "256",
+    "--max-model-len": "2048",
+    "--max-num-seqs": "8",
+    "--dtype": "half",
+    "--kv-cache-memory-bytes": "1073741824",
+    "--load-format": "safetensors",
+    "--served-model-name": "control",
+    "--enable-chunked-prefill": true,
+    "--no-enable-prefix-caching": true,
+    "--enforce-eager": true
+  },
+  "files": {
+    "interference/design.py": "24b6f633bc84e0be661b2d902bf018fe564626abfcb8b6ababbefe23772fc790",
+    "interference/capture.py": "9f965efe5893f64a010ed4cdf21bae5dbebf23156304d1bb5ad1d860c6c16923",
+    "bench.py": "4ad7df3d5051d307c3b6a5d2992cf01ad7c888a813de3bf9ff242be92db4a98b",
+    "scripts/vllm.sh": "420ac02d1b0a5ba2b1075029ccf11d1810489b99f834592af0f33a26a656a1be"
+  }
+}
