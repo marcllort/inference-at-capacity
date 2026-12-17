@@ -1,0 +1,7 @@
+count,cohort,n,passed,missed,pass_pct,clears_floor,late_first,slow_avg,first95_ms,tpot95_ms
+16,initial,48,6,42,12.5,False,42,0,889.5753,26.14132
+16,later,48,48,0,100.0,True,0,0,540.4109,24.24338
+48,initial,48,6,42,12.5,False,42,0,917.4308,25.93715
+48,later,240,240,0,100.0,True,0,0,610.3468,28.04834
+192,initial,48,6,42,12.5,False,42,0,906.46285,26.10946
+192,later,1104,1104,0,100.0,True,0,0,613.12505,28.60542

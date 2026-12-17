@@ -19,9 +19,17 @@ This first experiment uses Qwen4-35B-A3B GSQ-IQ3 on llama.cpp, eight serving slo
 | 8 | 272 | 808 ms | 123/144 | 2.42 | 0.11 | 0.95 |
 | 16 | 274 | 3,604 ms | 3/144 | 0.06 | 4.67 | 0.94 |
 
-Four is the highest **tested** concurrency that clears a 95% attainment floor. Eight maximizes good responses per second in this sweep, but violates that floor. Sixteen uses about the same board energy per generated token as eight while multiplying the price of an in-budget response by about 41. The two business decisions have different denominators.
+For the 48-request trials, four is the highest **tested** concurrency that clears a 95% attainment floor. Eight maximizes good responses per second in this sweep, but violates that floor. Sixteen uses about the same board energy per generated token as eight while multiplying the price of an in-budget response by about 41. The two business decisions have different denominators.
 
 [All six levels, GPU load, fixed allocation and sensitivity to budgets](docs/method.md) · [Independent arrival-rate experiment](results/qwen4-rate) · [Files, placement and startup memory](docs/models.md)
+
+### A release gate can change when the benchmark stops
+
+At eight clients, changing only the number of scored requests moved attainment from **56.25%** at 16 to **85.42%** at 48 and **96.35%** at 192. Six matched blocks showed the same seven misses at the beginning of every trial. Only the longest run passed the 95% gate. A team serving a shift-start burst would still need to protect those first customers.
+
+[Run-length experiment and raw requests](docs/windows.md) · [Every matched contrast](results/window-pairs.csv)
+
+![Attainment by trial length and first text at the same prompt positions](figures/windows.png)
 
 ## Three serving engines, two different questions
 

@@ -1,0 +1,26 @@
+{
+  "engine": "llama",
+  "alias": "qwen4",
+  "mode": "closed",
+  "port": 18641,
+  "levels": [
+    8
+  ],
+  "blocks": 1,
+  "warm": 8,
+  "input": 192,
+  "output": 96,
+  "seed": 7631,
+  "minimum_mib": 12000,
+  "abort_c": 83,
+  "shared": false,
+  "control_template": false,
+  "unique_trials": false,
+  "offset": 105,
+  "count": 192,
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "615.78.08",
+  "limit_w": 275.0,
+  "vram_mib": 24576,
+  "bench_sha256": "4ad7df3d5051d307c3b6a5d2992cf01ad7c888a813de3bf9ff242be92db4a98b"
+}

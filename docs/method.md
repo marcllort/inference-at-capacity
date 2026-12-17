@@ -49,6 +49,10 @@ Board usage remained near 16.68 GiB across levels. The process allocates model s
 
 At 2.5 scheduled requests/s, 142 of 144 met both limits. At 3/s, 52 did. At 4/s, 27 did. At 3/s, the p95 first-text delay was already 2.61 seconds. This is a finite-burst test. Validate real arrival bunching, cancellations, long histories and a longer soak before setting a quota. The [mixed replay](fleet.md) changes the workload and admission policy and should be interpreted separately.
 
+## Check the stopping rule
+
+The original sweep scores 48 requests per trial. In a [counterbalanced follow-up](windows.md), the same eight-client service crossed the 95% floor when the measured population grew to 192. Compare the first eight arrivals with later requests before applying a capacity recommendation to a different traffic pattern.
+
 ## Check the records
 
 Run `python analyze.py --dest scratch/summary` from the repository root. Supply `--ttft-ms 500 --tpot-ms 30 --hourly 2` to re-price and re-score existing events. Each measurement directory includes a config, per-request rows, trial boundaries, anonymized cumulative server metrics and NVML samples. No warmup record enters the scored windows. Inspect [one closed-loop run](../results/qwen4-concurrency) and [the scheduled run](../results/qwen4-rate).

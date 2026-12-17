@@ -10,6 +10,7 @@ verify: test
 	$(PYTHON) analyze.py --dest "$$tmp"; \
 	for variant in fprofile ngprofile gprofile; do cmp results/profile/requests.jsonl "results/$$variant/requests.jsonl"; done; \
 	$(PYTHON) controls.py --dest "$$tmp"; \
+	$(PYTHON) windows/report.py --dest "$$tmp"; \
 	$(PYTHON) fleet/diagnose.py --dest "$$tmp"; \
 	$(PYTHON) interference/report.py --dest "$$tmp"; \
 	$(PYTHON) pressure/report.py --dest "$$tmp"; \
@@ -46,3 +47,4 @@ plots:
 	$(PYTHON) plot_pressure.py
 	$(PYTHON) plot_routing.py
 	$(PYTHON) plot_choice.py
+	$(PYTHON) plot_windows.py
