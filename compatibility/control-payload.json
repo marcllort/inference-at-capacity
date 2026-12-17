@@ -1,0 +1,11 @@
+{
+  "control_sha256": "d911fc3d6a5fef1cb845866072c0e71ad29960b76a67d0f9c3f664f4f9e49e65",
+  "field_groups": {
+    "model_sha256": "6596e508471b4a2b1ae5721c90b4e65e58f8ccdb07b9b31b09f2b08cf58ffac4",
+    "vocabulary_sha256": "3b72d8e87b50ee30776f63b03bdc7f05afb45fe95cc3ee83a9b25a3cc3a6af51"
+  },
+  "metadata_fields": 21,
+  "metadata_manifest_sha256": "6b85401d7f73976aa930b6f9d78e69d2432f46c97e72503276d97e892d16c1c8",
+  "tensor_count": 434,
+  "tensor_manifest_sha256": "b6d809c8aa30b211c8495b16307bafd96b5c212348ca2a1040f3dda433a330b4"
+}

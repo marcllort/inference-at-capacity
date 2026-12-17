@@ -22,3 +22,20 @@ class Compatibility(unittest.TestCase):
         prompts = cases()
         self.assertEqual(len(set(prompts)), 16)
         self.assertEqual(sorted(x[1] for x in prompts), list("AAAABBBBCCCCDDDD"))
+
+    def test_log_allowlist(self):
+        from scripts.backend import summarize
+
+        lines = [
+            "Resolved architecture: Qwen2ForCausalLM",
+            "GPU KV cache size: 29,120 tokens",
+            "attention |  36 | FLASH_ATTN    | private-context",
+            "linear  |  146 | unquantized [w=float16] | private-path",
+            "Graph capturing finished in 9 seconds",
+        ]
+        x = summarize("\n".join(lines))
+        self.assertNotIn("private", str(x))
+        self.assertEqual(x["kv_tokens"], 29120)
+        self.assertTrue(x["capture_finished"])
+        with self.assertRaises(ValueError):
+            summarize("\n".join(lines * 2))

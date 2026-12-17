@@ -1,0 +1,14 @@
+{
+  "source_sha256": "d911fc3d6a5fef1cb845866072c0e71ad29960b76a67d0f9c3f664f4f9e49e65",
+  "metadata_revision": "51e5928c3cc79ad954fc7a66cc17aa91be7581d7",
+  "input_types": {
+    "F32": 181,
+    "Q8_0": 253
+  },
+  "reconstructed_type": "FP16",
+  "parameters": 3085938688,
+  "source_tensors": 434,
+  "round_trip_verified": 434,
+  "tensor_bytes": 6171877376,
+  "canonical_tensor_digest": "96ea2fe4f82407e06ced9941fde9b7d77ce55cc83e8ba78cb96f9fd2faeea425"
+}

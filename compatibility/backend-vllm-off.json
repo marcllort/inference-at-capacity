@@ -1,0 +1,12 @@
+{
+  "architecture": "Qwen2ForCausalLM",
+  "capture_finished": false,
+  "flash_attention_2": true,
+  "kv_tokens": 29120,
+  "reported_modules": {
+    "FLASH_ATTN": 36,
+    "GGUFEmbeddingMethod": 1,
+    "GGUFLinearMethod": 144
+  },
+  "transformers": true
+}

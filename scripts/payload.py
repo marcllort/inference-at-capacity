@@ -58,10 +58,10 @@ def fingerprint(reader):
         metadata_fields=len(fields),
         metadata_manifest_sha256=object_hash(fields),
         field_groups={
-            "tokenizer": object_hash(
+            "vocabulary_sha256": object_hash(
                 {k: v for k, v in fields.items() if k.startswith("tokenizer.")}
             ),
-            "model": object_hash(
+            "model_sha256": object_hash(
                 {k: v for k, v in fields.items() if not k.startswith("tokenizer.")}
             ),
         },
