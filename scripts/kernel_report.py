@@ -117,6 +117,31 @@ def intervals(rows):
     return len(rows), total, union, end
 
 
+def profile_requests(root):
+    requests = lines(root / "requests.jsonl")
+    if not (root / "COMPLETE").exists():
+        raise ValueError("incomplete profile")
+    order = ((1, 16), (16, 1), (16, 1), (1, 16))
+    expected = [
+        (k, n, f"block{k}_out{n:02d}", 1024)
+        for k, outputs in enumerate(order)
+        for n in outputs
+    ]
+    if [
+        (r["block"], r["output_tokens"], r["label"], r["input_tokens"])
+        for r in requests
+    ] != expected:
+        raise ValueError("different profiling sequence")
+    hashes = [r["prompt"] for r in requests]
+    if (
+        hashes[::2] != hashes[1::2]
+        or len(set(hashes)) != 4
+        or not all(re.fullmatch(r"[a-f0-9]{64}", h) for h in hashes)
+    ):
+        raise ValueError("unmatched profile inputs")
+    return requests
+
+
 def report(root, dest):
     by_key = defaultdict(list)
     with (root / "events.csv").open() as f:
@@ -125,7 +150,7 @@ def report(root, dest):
     totals = []
     fractions = []
     pairs = defaultdict(dict)
-    for r in lines(root / "requests.jsonl"):
+    for r in profile_requests(root):
         key = r["label"]
         batch = by_key.pop(key)
         if (

@@ -4,6 +4,7 @@ import argparse
 import csv
 import hashlib
 import json
+import random
 from collections import defaultdict
 from pathlib import Path
 
@@ -41,10 +42,15 @@ def read(directory, verify=True):
             len(trials) == len(req) == len(config["levels"]) * config["blocks"],
             "trial count",
         )
+        expected = []
+        for block in range(config["offset"], config["offset"] + config["blocks"]):
+            levels = list(config["levels"])
+            random.Random(config["seed"] + block).shuffle(levels)
+            expected.extend(
+                (f"b{block:02d}-{i:02d}", level) for i, level in enumerate(levels)
+            )
         require(
-            sorted(t["level"] for t in trials)
-            == sorted(config["levels"] * config["blocks"]),
-            "levels",
+            [(t["trial"], t["level"]) for t in trials] == expected, "seeded trial order"
         )
         require(
             config["bench_sha256"]
@@ -74,6 +80,22 @@ def read(directory, verify=True):
                 "energy",
             )
             require(
+                all(
+                    a["t_ms"] < b["t_ms"] and a["energy_mj"] <= b["energy_mj"]
+                    for a, b in zip(samples, samples[1:])
+                ),
+                "counter or timestamp reversal",
+            )
+            require(
+                all(
+                    0 <= x["busy"] <= 100
+                    and 0 <= x["mem_busy"] <= 100
+                    and 0 <= x["used_mib"] <= config["vram_mib"]
+                    for x in samples
+                ),
+                "implausible device sample",
+            )
+            require(
                 all(x["core_c"] < config["abort_c"] for x in samples), "core too hot"
             )
             require(
@@ -91,6 +113,25 @@ def read(directory, verify=True):
                 )
                 require(
                     0 < r["ttft_ms"] <= r["last_ms"] <= r["e2e_ms"], "monotonic timing"
+                )
+                require(
+                    r["start_ms"] >= 0
+                    and r["start_ms"] + r["e2e_ms"] <= t["seconds"] * 1e3 + 0.01,
+                    "request outside trial",
+                )
+                if config["mode"] == "rate":
+                    require(
+                        abs(r["schedule_ms"] - 1000 * r["i"] / t["level"]) <= 0.001,
+                        "offered arrival times",
+                    )
+                require(
+                    all(g >= 0 for g in r["event_deltas_us"])
+                    and abs(
+                        r["tpot_ms"]
+                        - (r["last_ms"] - r["ttft_ms"]) / (r["output_tokens"] - 1)
+                    )
+                    < 0.001,
+                    "per-token timing",
                 )
                 require(
                     len(r["event_deltas_us"]) == r["text_events"] - 1, "chunk count"
@@ -117,7 +158,7 @@ def summarize(group, ttft=750, tpot=35, hourly=1.0):
     rates = [
         sum(r.get("output_tokens", 0) for r in rs) / t["seconds"] for t, rs, _ in group
     ]
-    duration_sum = sum(t["seconds"] for t, _, _ in group)
+    sampled_ms = sum(gs[-1]["t_ms"] - gs[0]["t_ms"] for _, _, gs in group)
 
     def avg(field):
         # Left Riemann sum. The last sample is an endpoint, not an extra 200ms.
@@ -161,7 +202,7 @@ def summarize(group, ttft=750, tpot=35, hourly=1.0):
         mean_mib=avg("used_mib"),
         peak_mib=max(s["used_mib"] for s in samples),
         peak_c=max(s["core_c"] for s in samples),
-        watts=joules / duration_sum,
+        watts=joules / (sampled_ms / 1000),
         joules=joules,
         j_per_token=joules / tokens,
         cost_per_million=hourly * elapsed / 3600 * 1e6 / tokens,

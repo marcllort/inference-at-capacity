@@ -55,11 +55,13 @@ class Streaming(unittest.TestCase):
             "event_deltas_us": [25000] * 99,
         }
         fails = dict(row, ttft_ms=750.1)
-        s = dict(core_c=60, busy=70, mem_busy=40, used_mib=10000, t_ms=0, energy_mj=0)
+        s = dict(core_c=60, busy=70, mem_busy=40, used_mib=10000, t_ms=5, energy_mj=0)
         data = [
             (dict(seconds=4), [row, fails], [s, dict(s, t_ms=4000, energy_mj=800000)])
         ]
         result = summarize(data, hourly=0.90)
+        self.assertEqual(result["gpu_pct"], 70)
+        self.assertAlmostEqual(result["watts"], 800 / 3.995)
         self.assertEqual(result["tok_s"], 50)
         self.assertEqual(result["good_req_s"], 0.25)
         self.assertAlmostEqual(result["cost_per_1k_good"], 1)
