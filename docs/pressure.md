@@ -27,6 +27,27 @@ Each arm launches a fresh process. Perform one unscored warmup and four measured
 
 Preemption can free KV blocks and allow other sequences to finish. Restoring a request can require computing state again. A first-text SLO can pass while a user waits through a pause later in the stream. Inspect an individual response and corresponding engine telemetry before claiming a causal connection between one event and one user.
 
+## Same first text, a six-second silence
+
+![KV allocation, preemptions and the timing of every text event in the first paired wave](../figures/pressure.png)
+
+| Reserved KV | Usable positions | Peak observed KV | Preemptions | Stalled streams | First text p95 | Max gap p95 | Finish p95 | Output tok/s |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,024 MiB | 29,120 | 31.7% | 0 | 0/96 | 506 ms | 168 ms | 10.07 s | 308 |
+| 256 MiB | 7,232 | 100% | 24 | 30/96 | 497 ms | 6,435 ms | 16.21 s | 189 |
+
+At 256 MiB the engine had 7,232 usable positions. The prompts consumed 6,144. The remaining 1,088 positions buy only **136 more tokens per stream** if shared evenly. Each request asked for 384. This is a pressure estimate before accounting for block boundaries or unequal progress. The larger pool held the entire batch with headroom.
+
+**The device looked emptier.** Median peak board usage fell from 9,946 to 9,178 MiB. The smaller internal pool still reached 100% observed occupancy in every wave. First text arrived at similar p95 in both arms. Average time per subsequent token at p95 rose from 25.7 to 41.0 ms. That average compresses a six-second pause into a few extra milliseconds per token.
+
+**Preemptions and frustrated users have different denominators.** Every small-pool wave recorded two preemption events. The last two client indices each had gaps over three seconds in all 12 waves. In one wave, the other six streams also paused for about 403 ms. Raising the stall threshold from 250 ms to one second changes the count from 30 to 24. This exploratory match to the number of events does not identify their victims. Client creation order can differ from engine scheduling order. The server counters are aggregate, and one interruption can affect several streams. Every measured response had 384 non-empty text events, and every wave reconciled its token totals.
+
+[Every wave](../results/pressure-waves.csv) · [Client index and stall thresholds](../results/pressure-positions.csv) · [Summary](../results/pressure.csv) · [Raw requests and sampled counters](../results/pressure)
+
+## Make an admission decision
+
+For a fixed volume of this work, falling from 308 to 189 tokens/s implies about **63% more busy GPU time**. Measured board energy per output token rose from 0.82 to 1.33 joules. Reclaiming 768 MiB saved neither time nor board energy here. At eight simultaneous requests a 256 MiB pool cannot guarantee the full requested lengths. Six such requests need exactly 243 MiB of payload, leaving little margin. Six is an arithmetic candidate, not a measured operating point. If a separate workload requires that memory, test a token-aware admission cap, queue delay and rejection rate against an independent arrival trace. Reducing the output cap also changes what the product delivers.
+
 ## Repeat
 
 Use the [local reconstructed files and vLLM environment](repeat.md), a free GPU, an unused lab port and no other server. The [runner](../scripts/run-mixed.sh) checks a 16-example chat gate on the first launch of each size. Keep the startup logs private. The offline result checks require only the public numeric observations.

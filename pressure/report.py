@@ -174,6 +174,27 @@ def report(root, dest):
     dest.mkdir(exist_ok=True, parents=True)
     save(dest / "pressure.csv", summary)
     save(dest / "pressure-waves.csv", trials)
+    positions = []
+    for size, waves in groups.items():
+        # IDs describe creation order in the client. We do not observe victim IDs.
+        for i in range(N):
+            pauses = [worst_pause(r) for w in waves for r in w["rows"] if r["i"] == i]
+            if len(pauses) != len(waves):
+                raise ValueError("missing request index")
+            positions.append(
+                dict(
+                    mib=size,
+                    client_index=i,
+                    n=len(pauses),
+                    over_250ms=sum(x > 250 for x in pauses),
+                    over_1s=sum(x > 1000 for x in pauses),
+                    over_3s=sum(x > 3000 for x in pauses),
+                    shortest_max_gap_ms=min(pauses),
+                    median_max_gap_ms=median(pauses),
+                    longest_max_gap_ms=max(pauses),
+                )
+            )
+    save(dest / "pressure-positions.csv", positions)
     for r in summary:
         print(
             r["mib"], "MiB,", r["preemptions"], "preemptions,", r["stalled"], "stalls"

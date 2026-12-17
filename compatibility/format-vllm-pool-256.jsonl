@@ -1,0 +1,16 @@
+{"i":0,"mode":"chat","expected":"D","answer":"D","prompt_sha256":"8ebf9714ca570f1f3f2fd37d7353d59a7ab889a03a8898fd7ad9f29ce3df7f6c","input_tokens":95,"output_tokens":178,"cap":1536,"reason":"stop"}
+{"i":1,"mode":"chat","expected":"B","answer":"B","prompt_sha256":"1a6c0c86948502d9ae5a722cbe655feacc0c8cd3854c6e1ae2a142aa93560a10","input_tokens":95,"output_tokens":155,"cap":1536,"reason":"stop"}
+{"i":2,"mode":"chat","expected":"D","answer":"D","prompt_sha256":"83764c92d0e4eb09c2d36eeb296cf253b32b05c15e0b642297a46755d41b1869","input_tokens":95,"output_tokens":179,"cap":1536,"reason":"stop"}
+{"i":3,"mode":"chat","expected":"D","answer":"D","prompt_sha256":"ffeaae4ce08a50cc143504958a0f12d57ecafdc945a5903bc5ea895d6442787d","input_tokens":95,"output_tokens":305,"cap":1536,"reason":"stop"}
+{"i":4,"mode":"chat","expected":"C","answer":"C","prompt_sha256":"c18351a578e3d40242066b9c895b2668b1ecc416a73f92fd146c4b29c7c2c11f","input_tokens":95,"output_tokens":242,"cap":1536,"reason":"stop"}
+{"i":5,"mode":"chat","expected":"A","answer":"A","prompt_sha256":"cc7427575f2ba26845100656119471e43d3a4e2a3226e7d91c0a935fa8c07992","input_tokens":95,"output_tokens":409,"cap":1536,"reason":"stop"}
+{"i":6,"mode":"chat","expected":"A","answer":"A","prompt_sha256":"9b980bd96369b7d0ff26477c8bb2a19e4a48f39a83fb221fbafd0a4818233203","input_tokens":95,"output_tokens":184,"cap":1536,"reason":"stop"}
+{"i":7,"mode":"chat","expected":"A","answer":"A","prompt_sha256":"dd11ece7b8da2a509f5edaa1be225989f5b49e54d636cde80abcf017659c8aaf","input_tokens":95,"output_tokens":243,"cap":1536,"reason":"stop"}
+{"i":8,"mode":"chat","expected":"C","answer":"C","prompt_sha256":"ff681cc2baff59baa7394cec6ff6a52e4917e25801391d29c76319d91f931837","input_tokens":95,"output_tokens":201,"cap":1536,"reason":"stop"}
+{"i":9,"mode":"chat","expected":"D","answer":"D","prompt_sha256":"d7ae9c3ce67c428ccb651e4c6041323733efd25af6f519e0d97eff414527e829","input_tokens":95,"output_tokens":241,"cap":1536,"reason":"stop"}
+{"i":10,"mode":"chat","expected":"B","answer":"B","prompt_sha256":"2ca4508a37b680e4bc0caa310447be5c3c1bb96f44b1c9cf4197fad7c5186921","input_tokens":95,"output_tokens":155,"cap":1536,"reason":"stop"}
+{"i":11,"mode":"chat","expected":"B","answer":"B","prompt_sha256":"1f47763ac6873879635dc2b9ed8bcb060c2df8b8d8d37a2e96965e831b345436","input_tokens":95,"output_tokens":222,"cap":1536,"reason":"stop"}
+{"i":12,"mode":"chat","expected":"C","answer":"C","prompt_sha256":"e93cfff7e99a64a1b1881f45fb19d08030c6c9e4da07f258e9a10ad8a6cc022e","input_tokens":95,"output_tokens":295,"cap":1536,"reason":"stop"}
+{"i":13,"mode":"chat","expected":"B","answer":"B","prompt_sha256":"ed475e0e681dca7df679072f65916fe6b8ce12cf817f8cd9f311c278b8564fe3","input_tokens":95,"output_tokens":237,"cap":1536,"reason":"stop"}
+{"i":14,"mode":"chat","expected":"C","answer":"C","prompt_sha256":"55e66258656fbfe361c7e431a84eb5d672d7b2a253b03015d39bccbf3b7205e4","input_tokens":95,"output_tokens":260,"cap":1536,"reason":"stop"}
+{"i":15,"mode":"chat","expected":"A","answer":"A","prompt_sha256":"97bd5b6b58d998af9378821ed4fc08adb9cc9c00efa344bc57b32ccc6ac15d2b","input_tokens":95,"output_tokens":184,"cap":1536,"reason":"stop"}

@@ -1,0 +1,30 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "615.78.08",
+  "limit_w": 275.0,
+  "vram_mib": 24576,
+  "block": 1,
+  "mib": 1024,
+  "capacity_tokens": 29120,
+  "bytes_per_token": 36864,
+  "flags": {
+    "--max-num-batched-tokens": "2048",
+    "--max-model-len": "2048",
+    "--max-num-seqs": "8",
+    "--dtype": "half",
+    "--kv-cache-memory-bytes": "1073741824",
+    "--load-format": "safetensors",
+    "--served-model-name": "control",
+    "--enable-chunked-prefill": true,
+    "--no-enable-prefix-caching": true,
+    "--enforce-eager": true
+  },
+  "utc": "2026-12-17T18:28:50+00:00",
+  "files": {
+    "bench.py": "4ad7df3d5051d307c3b6a5d2992cf01ad7c888a813de3bf9ff242be92db4a98b",
+    "scripts/vllm.sh": "420ac02d1b0a5ba2b1075029ccf11d1810489b99f834592af0f33a26a656a1be",
+    "interference/capture.py": "9f965efe5893f64a010ed4cdf21bae5dbebf23156304d1bb5ad1d860c6c16923",
+    "pressure/design.py": "0799062ee8ee502cbbf3c2786c252f1b9837ae4d25dceaec950e92ed34ad5abf",
+    "pressure/capture.py": "35d60fa86853c0f05a75f8acb185653c24be251a0f8921cf875f430d3a7a338b"
+  }
+}

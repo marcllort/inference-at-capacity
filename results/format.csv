@@ -12,3 +12,5 @@ vllm-no-graph,chat,16,1536,16,0,3690
 vllm-off,plain,16,1536,0,16,24576
 vllm-off,chat,16,1536,16,0,2881
 vllm-on,chat,16,1536,16,0,2881
+vllm-pool-1024,chat,16,1536,16,0,3690
+vllm-pool-256,chat,16,1536,16,0,3690
