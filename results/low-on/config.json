@@ -1,0 +1,27 @@
+{
+  "engine": "vllm",
+  "alias": "control",
+  "port": 18641,
+  "mode": "closed",
+  "levels": [
+    1.0,
+    4.0
+  ],
+  "blocks": 3,
+  "offset": 0,
+  "count": 32,
+  "warm": 8,
+  "input": 1024,
+  "output": 32,
+  "seed": 3090,
+  "minimum_mib": 2500,
+  "abort_c": 83,
+  "shared": false,
+  "unique_trials": true,
+  "control_template": true,
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "615.78.08",
+  "limit_w": 275.0,
+  "vram_mib": 24576,
+  "bench_sha256": "4ad7df3d5051d307c3b6a5d2992cf01ad7c888a813de3bf9ff242be92db4a98b"
+}

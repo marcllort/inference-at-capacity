@@ -126,8 +126,50 @@ def paired(a, b):
     )
 
 
+def low_reuse_check(root, dest):
+    """Post-hoc sensitivity only. Retain the full sample in the primary comparison."""
+    paths = [root / "low-off", root / "low-on"]
+    observations = []
+    for path in paths:
+        cfg, groups = read(path)
+        observations.append(
+            {
+                (r["trial"], r["i"]): (level, r)
+                for level, group in groups.items()
+                for _, rows, _ in group
+                for r in rows
+            }
+        )
+    base, changed = observations
+    if base.keys() != changed.keys():
+        raise ValueError("unmatched low-reuse prompts")
+    checks = []
+    for level in sorted({v[0] for v in changed.values()}):
+        keys = [k for k, (load, r) in changed.items() if load == level]
+        kept = [k for k in keys if changed[k][1]["cached"] == 0]
+        if not kept:
+            raise ValueError("no uncached pairs")
+        for path, db in zip(paths, observations, strict=True):
+            checks.append(
+                dict(
+                    run=path.name,
+                    level=level,
+                    all_n=len(keys),
+                    paired_exclusions=len(keys) - len(kept),
+                    retained_n=len(kept),
+                    all_ttft95_ms=quantile([db[k][1]["ttft_ms"] for k in keys], 0.95),
+                    no_hit_ttft95_ms=quantile(
+                        [db[k][1]["ttft_ms"] for k in kept], 0.95
+                    ),
+                )
+            )
+    save(dest / "reuse-sensitivity.csv", checks)
+
+
 def format_checks(root, dest):
     formatted = sorted(root.glob("format-*.jsonl"))
+    if not formatted:
+        raise ValueError("missing behavior checks")
     chat_verify(formatted)
     summary = []
     for p in formatted:
@@ -150,7 +192,7 @@ def format_checks(root, dest):
     save(dest / "format.csv", summary)
 
 
-def run(root, dest):
+def run(root, dest, checks=Path("compatibility")):
     dest.mkdir(exist_ok=True, parents=True)
     compare = []
     for members in [
@@ -175,12 +217,14 @@ def run(root, dest):
         combined += summary
     save(dest / "metrics.csv", raw)
     save(dest / "phases.csv", combined)
-    format_checks(Path("compatibility"), dest)
+    format_checks(checks, dest)
+    low_reuse_check(root, dest)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=Path("results"))
     p.add_argument("--dest", type=Path, default=Path("results"))
+    p.add_argument("--checks", type=Path, default=Path("compatibility"))
     a = p.parse_args()
-    run(a.root, a.dest)
+    run(a.root, a.dest, a.checks)

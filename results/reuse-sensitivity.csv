@@ -1,0 +1,5 @@
+run,level,all_n,paired_exclusions,retained_n,all_ttft95_ms,no_hit_ttft95_ms
+low-off,1.0,96,2,94,1413.51825,1413.62515
+low-on,1.0,96,2,94,1410.16625,1410.23835
+low-off,4.0,96,0,96,5667.42625,5667.42625
+low-on,4.0,96,0,96,5652.126,5652.126
