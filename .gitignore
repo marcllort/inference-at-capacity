@@ -19,3 +19,5 @@ scratch/
 *.pt.trace.json*
 *.torch_trace.json*
 traces/
+/gateway/gateway
+/gateway/gateway.test
