@@ -1,0 +1,12 @@
+{
+  "stage": "worker device initialization",
+  "control": "VibeThinker-3B-Q8_0",
+  "vllm": "0.35.0",
+  "kv_cache_memory_bytes": 1073741824,
+  "gpu_memory_utilization_default": 0.92,
+  "cuda_free_gib": 21.36,
+  "cuda_total_gib": 23.59,
+  "requested_gib": 21.71,
+  "outcome": "worker rejected startup before weight loading",
+  "retry_gpu_memory_utilization": 0.8
+}

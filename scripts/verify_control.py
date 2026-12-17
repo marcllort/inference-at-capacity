@@ -36,6 +36,8 @@ def verify(paths):
             "warm",
             "mode",
             "shared",
+            "control_template",
+            "unique_trials",
         ):
             if c[key] != ref[key]:
                 raise ValueError(f"Different {key} in {candidate}")

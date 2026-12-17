@@ -19,4 +19,4 @@ exec vllm serve "$WEIGHTS" --tokenizer "$TOKENIZER" --hf-config-path "$TOKENIZER
   --served-model-name control --host 127.0.0.1 --port 18641 \
   --quantization gguf --load-format gguf --dtype half --generation-config vllm \
   --max-model-len 2048 --max-num-seqs 8 --max-num-batched-tokens 2048 \
-  --kv-cache-memory-bytes 1073741824 --enforce-eager --enable-prompt-tokens-details "$cache" "${profile[@]}"
+  --gpu-memory-utilization 0.80 --kv-cache-memory-bytes 1073741824 --enforce-eager --enable-prompt-tokens-details "$cache" "${profile[@]}"

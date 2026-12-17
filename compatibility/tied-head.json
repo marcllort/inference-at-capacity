@@ -1,0 +1,12 @@
+{
+  "vllm": "0.35.0",
+  "adapter": "vllm-gguf-plugin==0.0.5",
+  "architecture": "Qwen2ForCausalLM",
+  "tie_word_embeddings": true,
+  "control_nonblock_tensors": ["output_norm.weight", "token_embd.weight"],
+  "observed_stage": "dummy sampler / compute_logits",
+  "error": "AttributeError: 'VocabParallelEmbedding' object has no attribute 'bias'",
+  "file": "vllm_gguf_plugin/quantization/vocal_embeds.py",
+  "before_sha256": "ffcfa1aa3b81d6ed919a170601a53b07d8d0a54e514c69397dd56434e06ac479",
+  "after_sha256": "37e2a78660b7ddf4ddb8a715f9a2304ed4da9adfdcc8818609f15da05960cd0a"
+}

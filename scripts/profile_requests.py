@@ -11,7 +11,7 @@ import sys
 import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bench import synthetic
+from bench import synthetic, CONTROL_HEADER, CONTROL_FOOTER
 
 SEQUENCE = ((1, 16), (16, 1), (16, 1), (1, 16))
 
@@ -64,7 +64,11 @@ def generate(ids, n):
 def main(root):
     root.mkdir(exist_ok=False, parents=True)
     for block, order in enumerate(SEQUENCE):
-        a, b = map(tokens, synthetic(block, 703, False))
+        left, right = synthetic(block, 703, False)
+        a, b = (
+            tokens(CONTROL_HEADER + left),
+            tokens(right.removesuffix("\n1.") + CONTROL_FOOTER),
+        )
         ids = a[: 1024 - len(b)] + b
         generate(ids, 16)
         for n in order:

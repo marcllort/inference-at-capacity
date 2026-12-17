@@ -69,8 +69,14 @@ class Board:
         )
 
 
+CONTROL_HEADER = (
+    "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n"
+)
+CONTROL_FOOTER = "<|im_end|>\n<|im_start|>assistant\n"
+
+
 def synthetic(i, block, prefix):
-    # The variable part is before the first full cache block on the cold path.
+    # A short common chat header can still occupy a block on the low-reuse path.
     tag = f"Work item {block:03d}-{i:04d}."
     paragraph = (
         " A request arrives at the gateway. The scheduler records the time, "
@@ -97,9 +103,18 @@ async def tokenize(client, engine, alias, text):
 async def prompts(client, args, block):
     async def prompt(i):
         start, end = synthetic(i, block, args.shared)
+        if args.control_template:
+            start = CONTROL_HEADER + start
+            end = end.removesuffix("\n1.") + CONTROL_FOOTER
         left = await tokenize(client, args.engine, args.alias, start)
         right = await tokenize(client, args.engine, args.alias, end)
         ids = left[: args.input - len(right)] + right
+        if args.control_template and (
+            ids[0] != 151644
+            or ids.count(151645) != 2
+            or ids[-3:] != [151644, 77091, 198]
+        ):
+            raise ValueError("control template tokens differ")
         if len(ids) != args.input:
             raise ValueError("Invalid prompt length")
         return ids
@@ -327,10 +342,17 @@ async def run(args):
         connector=aiohttp.TCPConnector(limit=256),
     ) as client:
         for block in range(args.blocks):
-            ids = await prompts(client, args, block + args.offset)
+            ids = (
+                None
+                if args.unique_trials
+                else await prompts(client, args, block + args.offset)
+            )
             levels = list(args.levels)
             random.Random(args.seed + block + args.offset).shuffle(levels)
             for pos, level in enumerate(levels):
+                if args.unique_trials:
+                    # Prevent a warm full-prompt hit from a previous trial.
+                    ids = await prompts(client, args, 100 * (block + args.offset) + pos)
                 await trial(
                     client,
                     args,
@@ -360,8 +382,24 @@ def parse_args():
     p.add_argument("--minimum-mib", type=int, default=12000)
     p.add_argument("--abort-c", type=int, default=83)
     p.add_argument("--shared", action="store_true")
+    p.add_argument(
+        "--unique-trials",
+        action="store_true",
+        help="distinct synthetic job tags at each trial and level",
+    )
+    p.add_argument(
+        "--control-template",
+        action="store_true",
+        help="wrap the control model's requests in the pinned chat template before tokenization",
+    )
     args = p.parse_args()
-    if args.output < 2 or min(args.warm, args.count, args.blocks, args.minimum_mib) < 1:
+    if args.control_template and args.alias != "control":
+        p.error("the pinned chat template is only for the control")
+    if (
+        args.input < 1
+        or args.output < 2
+        or min(args.warm, args.count, args.blocks, args.minimum_mib) < 1
+    ):
         p.error("positive sample sizes and at least two generated tokens required")
     if any(
         not math.isfinite(n)

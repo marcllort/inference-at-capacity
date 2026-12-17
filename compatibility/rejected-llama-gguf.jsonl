@@ -1,0 +1,16 @@
+{"i":0,"prompt_sha256":"9b2f6b01bf67a363f6924089dfa3430db3102c37234fac2130e76046f414b59b","input_tokens":76,"expected":"D","answer":"C"}
+{"i":1,"prompt_sha256":"82fde2d33c3212143a9c9a438588535db4c847b545c8ec3608fb9061ecdfbb75","input_tokens":76,"expected":"B","answer":"B"}
+{"i":2,"prompt_sha256":"7d5f07a06d6b402064f6340a3f2a609da2b61b33d46c4937e910f58d3ce28b9b","input_tokens":76,"expected":"D","answer":"C"}
+{"i":3,"prompt_sha256":"896e2a1f135fb38eade4722e5fa9425f32c122b391745f19a56e861905257ab8","input_tokens":76,"expected":"D","answer":"C"}
+{"i":4,"prompt_sha256":"f20426119b82253142c93c0e8c4e75f15c2af0f7420bc084a17137cfedecdd7c","input_tokens":76,"expected":"C","answer":"C"}
+{"i":5,"prompt_sha256":"febdebb2b338f673230e8a2bec0db11a06b3a99fb07c1a4a61d1dbf4f8328078","input_tokens":76,"expected":"A","answer":"C"}
+{"i":6,"prompt_sha256":"729112ed86d71ffe021ed05084aaf9b618d63d9da339d3a9b608c736515ba9fe","input_tokens":76,"expected":"A","answer":"C"}
+{"i":7,"prompt_sha256":"c3fddecc12f88182c224551e891b9800e1c98781c3c6ad0d8b21f20950599e68","input_tokens":76,"expected":"A","answer":"C"}
+{"i":8,"prompt_sha256":"22f2b06c25c82ad040b457c581fb949215cf06b95e3d55e557bc08d25db029ed","input_tokens":76,"expected":"C","answer":"C"}
+{"i":9,"prompt_sha256":"3ed248bff731b4ff353a302f771d8e0c42748ebb21c18f802d8b13b3b03ab13b","input_tokens":76,"expected":"D","answer":"C"}
+{"i":10,"prompt_sha256":"7a85f218ea52338861ed81fa9f22f0e6ec1872e3fd751b6238388138160798d1","input_tokens":76,"expected":"B","answer":"B"}
+{"i":11,"prompt_sha256":"78713ca2908e7bbf6a87df4be08bd033d7ebc432ef2760646123c71d337e1e66","input_tokens":76,"expected":"B","answer":"B"}
+{"i":12,"prompt_sha256":"215fd0a910e2f94e76894eea0272290a85bb63d04abb206317360a54280a550a","input_tokens":76,"expected":"C","answer":"C"}
+{"i":13,"prompt_sha256":"be931ad358a99f32ae6a2659162f8cd9817b1d06f39b56b6e16d678d433cf8ac","input_tokens":76,"expected":"B","answer":"C"}
+{"i":14,"prompt_sha256":"b8b0397d4e517920a0335ea3cea43c3d6ef149e7ce3184d9cf5ce6270dba15bb","input_tokens":76,"expected":"C","answer":"C"}
+{"i":15,"prompt_sha256":"da2839238796bedfa5144635c8eded66051ee0e0767427c767f8d0f92d020e14","input_tokens":76,"expected":"A","answer":"C"}
